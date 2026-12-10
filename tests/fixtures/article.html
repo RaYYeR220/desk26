@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How we cut our cache misses in half | Example Engineering</title>
+<meta name="author" content="Dana Ortiz">
+<meta property="og:title" content="How we cut our cache misses in half">
+</head>
+<body>
+<header><nav><a href="/">Home</a> <a href="/blog">Blog</a> <a href="/careers">Careers</a> <a href="/login">Log in</a></nav></header>
+<main>
+<article>
+<h1>How we cut our cache misses in half</h1>
+<p class="byline">By Dana Ortiz &middot; March 5, 2026</p>
+<p>For most of last year our edge cache hit rate sat at 61 percent, and nobody could say why. The dashboards were green, the latency graphs were fine, and yet four in ten requests went all the way back to the origin in Frankfurt.</p>
+<p>The culprit turned out to be a single query parameter. Our marketing pages appended <code>utm_campaign</code> to every internal link, and because the cache key included the full query string, the same page was stored under 1,400 different keys.</p>
+<p>We tried three fixes. The first, stripping all query parameters, broke search pages that genuinely depend on <code>?q=</code>. The second, an allow-list of parameters per route, worked but needed a deploy for every new page type. The third — normalising the cache key at the edge with a small function that drops only tracking parameters — is what we shipped.</p>
+<p>Within a week the hit rate climbed from 61 to 83 percent, and origin egress fell by 58 percent. The cost of the edge function itself came to about $40 a month, against roughly $900 saved in origin bandwidth.</p>
+<p>The lesson we wrote on the wall: a cache is a bet about the future, and every extra key is a bet you will lose. Before you add capacity, count your keys.</p>
+<p>If you want to check your own site, sort your cache keys by how many variants each URL path has. Anything above ten variants deserves a look.</p>
+</article>
+</main>
+<aside><h3>Related</h3><ul><li><a href="/a">Another post</a></li><li><a href="/b">Yet another</a></li></ul></aside>
+<footer><p>&copy; 2026 Example Inc. All rights reserved.</p><p>Subscribe to our newsletter</p></footer>
+</body>
+</html>
