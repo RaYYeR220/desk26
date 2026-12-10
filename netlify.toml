@@ -1,0 +1,35 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[server]
+  region = "fra"
+
+# `netlify dev` serves the built site from dist/, like production, so the server only
+# gets what the site doesn't have. For hot reload run `npm run dev:ui` alongside it:
+# Vite forwards /api here.
+[dev]
+  framework = "#static"
+  publish = "dist"
+  port = 8891
+  autoLaunch = false
+
+# The server only claims /api/*, so these page rewrites stay narrow instead of a
+# catch-all that would swallow it.
+[[redirects]]
+  from = "/p/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/s/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/t/*"
+  to = "/index.html"
+  status = 200
