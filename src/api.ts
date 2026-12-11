@@ -28,6 +28,8 @@ export interface PublicPaper {
 export interface Revealed {
   questionId: string;
   verdict: Verdict;
+  /** The marker's own top choice before Desk 26 asks it to be sure. */
+  choice: Verdict | null;
   probabilities: Partial<Record<Verdict, number>>;
   confidence: number | null;
   dontRemember: boolean;

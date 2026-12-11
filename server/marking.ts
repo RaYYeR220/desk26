@@ -5,6 +5,22 @@ import { shareTitle, siteOf } from "./share.ts";
 import { fnv1a, withTimeout } from "./util.ts";
 
 const SCORE: Record<Verdict | "unanswered", number> = { kept: 1, partly: 0.5, faded: 0, unanswered: 0 };
+
+/** How sure the marker must be before an answer counts as kept. */
+const KEPT_AT = 0.6;
+
+/**
+ * The marker's top choice wins near-ties too easily ("a few thousand" for "more than
+ * 10,000" came back kept at 0.49 against 0.35). An answer only counts as kept when the
+ * marker is sure of it; otherwise it's partly if kept and partly together are likelier
+ * than faded, and faded if not.
+ */
+export function calibratedVerdict(p: Partial<Record<Verdict, number>>, choice: Verdict): Verdict {
+  if (p.kept === undefined && p.partly === undefined && p.faded === undefined) return choice;
+  const kept = p.kept ?? 0;
+  if (kept >= KEPT_AT) return "kept";
+  return kept + (p.partly ?? 0) >= 0.5 ? "partly" : "faded";
+}
 const pct = (x: number) => Math.round(x * 100);
 
 /** Marks one answer. "Don't remember" and blank answers are faded without spending a call. */
@@ -22,7 +38,16 @@ export async function markAnswer(
     board.mark({ question: c.question, answerKey: c.answerKey, quote: c.check === "memory" ? null : c.quote, answer: text }, signal),
   );
   return {
-    mark: { questionId: c.id, verdict: r.verdict, probabilities: r.probabilities, confidence: r.confidence, answer: text, dontRemember: false, at: opts.now() },
+    mark: {
+      questionId: c.id,
+      verdict: calibratedVerdict(r.probabilities, r.verdict),
+      choice: r.verdict,
+      probabilities: r.probabilities,
+      confidence: r.confidence,
+      answer: text,
+      dontRemember: false,
+      at: opts.now(),
+    },
     usage: r.usage,
   };
 }

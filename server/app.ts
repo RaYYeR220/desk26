@@ -284,6 +284,7 @@ export function createApp(deps: AppDeps) {
     return {
       questionId: c.id,
       verdict: m.verdict,
+      choice: m.choice ?? null,
       probabilities: m.probabilities,
       confidence: m.confidence,
       dontRemember: m.dontRemember,

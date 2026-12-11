@@ -108,11 +108,11 @@ const BLIND = `You are sitting an exam without having read the text it is about.
 
 const JUDGE = `The input has an exam question, its answer key, and an answer written by someone who never read the source. Does the candidate answer state the key fact of the answer key? A paraphrase counts. A vague, generic, hedged or merely plausible answer that doesn't commit to the key fact does not.`;
 
-const MARK = `Mark a reader's answer to an exam question about a piece they read. The input has the question, the answer key, the supporting quote from the piece (null when the question was set from general knowledge of a book) and the reader's answer. Judge only whether the reader's answer conveys the key point of the answer key; ignore spelling, grammar and length.`;
+const MARK = `Mark a reader's answer to an exam question about a piece they read. The input has the question, the answer key, the supporting quote from the piece (null when the question was set from general knowledge of a book) and the reader's answer. Judge whether the answer conveys the key point of the answer key, including its specific: the right number, name or mechanism. A wrong number, only one of two names, or a hedged guess is not kept. Ignore spelling, grammar and length.`;
 
 const MARK_CHOICES = [
-  { value: "kept", description: "conveys the key point" },
-  { value: "partly", description: "right direction, missing the specific" },
+  { value: "kept", description: "conveys the key point, specifics right" },
+  { value: "partly", description: "right direction, but the specific is missing, wrong or only half there" },
   { value: "faded", description: "wrong, empty or generic" },
 ];
 

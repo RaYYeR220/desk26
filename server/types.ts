@@ -143,6 +143,8 @@ export type Verdict = "kept" | "partly" | "faded";
 export interface Mark {
   questionId: string;
   verdict: Verdict;
+  /** The marker's own top choice, before calibration (absent for "don't remember"). */
+  choice?: Verdict;
   /** Probabilities per verdict from the marker; empty for "don't remember". */
   probabilities: Partial<Record<Verdict, number>>;
   confidence: number | null;

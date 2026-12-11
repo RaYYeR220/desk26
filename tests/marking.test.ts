@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classStats, markAnswer, resitPick, transcriptFrom, type ClassRow } from "../server/marking.ts";
+import { calibratedVerdict, classStats, markAnswer, resitPick, transcriptFrom, type ClassRow } from "../server/marking.ts";
 import { ScriptedBoard } from "../server/scripted.ts";
 import type { Candidate, Mark, Paper, Sitting } from "../server/types.ts";
 
@@ -47,8 +47,14 @@ describe("markAnswer", () => {
   it("marks with the board and returns verdict, probabilities and confidence", async () => {
     const board = new ScriptedBoard({ mark: () => ({ verdict: "partly", probabilities: { kept: 0.2, partly: 0.7, faded: 0.1 }, confidence: 0.66 }) });
     const r = await markAnswer(board, cand("q1", "s1"), "something close", { now: () => 5, timeoutMs: 1000 });
-    expect(r.mark).toMatchObject({ questionId: "q1", verdict: "partly", probabilities: { partly: 0.7 }, confidence: 0.66, answer: "something close", dontRemember: false, at: 5 });
+    expect(r.mark).toMatchObject({ questionId: "q1", verdict: "partly", choice: "partly", probabilities: { partly: 0.7 }, confidence: 0.66, answer: "something close", dontRemember: false, at: 5 });
     expect(r.usage).toMatchObject({ model: "scripted" });
+  });
+
+  it("keeps the marker's raw choice but downgrades an unsure kept", async () => {
+    const board = new ScriptedBoard({ mark: () => ({ verdict: "kept", probabilities: { kept: 0.49, partly: 0.35, faded: 0.16 }, confidence: 0.24 }) });
+    const r = await markAnswer(board, cand("q1", "s1"), "A few thousand?", { now: () => 5, timeoutMs: 1000 });
+    expect(r.mark).toMatchObject({ verdict: "partly", choice: "kept" });
   });
 
   it("treats don't remember as faded without calling the board", async () => {
@@ -63,6 +69,23 @@ describe("markAnswer", () => {
     const board = new ScriptedBoard();
     expect((await markAnswer(board, cand("q1", "s1"), "   ", { now: () => 5, timeoutMs: 1000 })).mark.verdict).toBe("faded");
     expect(board.calls.mark).toBe(0);
+  });
+});
+
+describe("calibratedVerdict", () => {
+  // Probabilities the real marker returned on a sample sitting.
+  it.each([
+    [{ kept: 0.73, partly: 0.03, faded: 0.24 }, "kept"],
+    [{ kept: 0.78, partly: 0.03, faded: 0.19 }, "kept"],
+    [{ kept: 0.52, partly: 0.47, faded: 0.01 }, "partly"],
+    [{ kept: 0.53, partly: 0.47, faded: 0 }, "partly"],
+    [{ kept: 0.49, partly: 0.35, faded: 0.16 }, "partly"],
+    [{ kept: 0.2, partly: 0.25, faded: 0.55 }, "faded"],
+    [{ kept: 0.02, partly: 0.26, faded: 0.72 }, "faded"],
+  ] as const)("only calls %o kept when the marker is sure: %s", (p, want) => expect(calibratedVerdict(p, "kept")).toBe(want));
+
+  it("falls back to the marker's own choice without probabilities", () => {
+    expect(calibratedVerdict({}, "partly")).toBe("partly");
   });
 });
 
