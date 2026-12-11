@@ -10,6 +10,8 @@ export const PRICES: Record<string, { in: number; out: number }> = {
   "claude-haiku-5-5": { in: 0.1, out: 0.5 },
   "gpt-6-luna": { in: 0.1, out: 0.5 },
   "gemini-3.1-flash-lite": { in: 0.25, out: 1.5 },
+  // the offline board used in tests and local development
+  scripted: { in: 0, out: 0 },
 };
 /** A model missing from the table is priced high on purpose, so the meter errs toward closing. */
 const UNKNOWN = { in: 5, out: 25 };
