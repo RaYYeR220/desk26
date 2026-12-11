@@ -78,7 +78,7 @@ describe("budget ledger", () => {
     const est = (n: number) => estimatePaper(Array.from({ length: n }, () => ({ basis: "text" as const, chars: 5000 })));
     expect(est(6)).toBeGreaterThan(0.3);
     expect(est(6)).toBeLessThanOrEqual(0.8);
-    // ten full five-thousand-character windows run past the target; see the cost note in the README
+    // ten full five-thousand-character windows run past the 0.8 target
     expect(est(10)).toBeLessThanOrEqual(1.3);
     expect(estimatePaper([{ basis: "memory", chars: 0 }])).toBeLessThan(est(1));
   });
