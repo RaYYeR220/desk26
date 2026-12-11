@@ -263,21 +263,21 @@ export async function setPaper(paper: Paper, deps: SetterDeps, release: () => Pr
 
     const shape = questionShape(c.question);
     if (!shape) return c;
-    const reject = async (reason: string) => {
+    const reject = async (reason: string, detail?: string) => {
       c.state = "rejectedShape";
       c.reason = reason;
       stats.rejectedShape++;
-      await events.emit({ type: "question.rejectedShape", questionId: c.id, sourceId: src.id, reason });
+      await events.emit({ type: "question.rejectedShape", questionId: c.id, sourceId: src.id, reason, ...(detail ? { detail } : {}) });
       return null;
     };
     let fixed: { question: string; answerKey: string };
     try {
       fixed = await call("rewrite", t.rewrite, "the rewrite", (signal) => deps.board.rewrite({ question: c.question, answerKey: c.answerKey, quote: c.quote }, signal));
-    } catch {
-      return reject(`${shape}; the rewrite didn't come back`);
+    } catch (e) {
+      return reject(`${shape}; the rewrite didn't come back`, errorText(e));
     }
-    const still = questionShape(fixed.question);
-    if (still || fixed.question.trim().length < 8) return reject(`${shape}, even after a rewrite`);
+    if (fixed.question.trim().length < 8) return reject(`${shape}; the rewrite didn't give one question`);
+    if (questionShape(fixed.question)) return reject(`${shape}, even after a rewrite`);
     c.repairedFrom = c.question;
     c.question = fixed.question.trim();
     c.answerKey = fixed.answerKey.trim() || c.answerKey;

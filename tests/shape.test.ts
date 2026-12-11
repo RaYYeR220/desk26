@@ -37,3 +37,18 @@ describe("questionShape", () => {
     expect(questionShape("What is it, and why does it matter?")).toMatch(/two questions/);
   });
 });
+
+describe("reading a rewrite", () => {
+  it("takes the question and answer from labelled lines, with or without markdown", async () => {
+    const { parseRewrite } = await import("../server/board.ts");
+    expect(parseRewrite("Q: How many servers run on it?\nA: More than 10,000", "k")).toEqual({ question: "How many servers run on it?", answerKey: "More than 10,000" });
+    expect(parseRewrite("**Q:** How many servers run on it?\n**A:** More than 10,000", "k")).toEqual({ question: "How many servers run on it?", answerKey: "More than 10,000" });
+    expect(parseRewrite("Question: Why was it rewritten?\nAnswer: Bugs", "k").question).toBe("Why was it rewritten?");
+  });
+
+  it("falls back to the first line that asks something, and never throws", async () => {
+    const { parseRewrite } = await import("../server/board.ts");
+    expect(parseRewrite("Here it is:\nWhy does the agent lack production access?", "the key")).toEqual({ question: "Why does the agent lack production access?", answerKey: "the key" });
+    expect(parseRewrite("Sorry, I can't.", "k").question).toBe("");
+  });
+});

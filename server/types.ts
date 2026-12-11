@@ -157,7 +157,7 @@ export type PaperEventBody =
   | { type: "source.unreadable"; sourceId: string; title: string; site?: string; reason: string }
   | { type: "source.failed"; sourceId: string; title: string; reason: string; detail?: string }
   | { type: "question.drafted"; questionId: string; sourceId: string; kind: QuestionKind; question: string }
-  | { type: "question.rejectedShape"; questionId: string; sourceId: string; reason: string }
+  | { type: "question.rejectedShape"; questionId: string; sourceId: string; reason: string; detail?: string }
   | { type: "question.repaired"; questionId: string; sourceId: string; question: string; reason: string }
   | { type: "question.held"; questionId: string; sourceId: string }
   | { type: "question.quoteMissing"; questionId: string; sourceId: string }

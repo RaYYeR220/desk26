@@ -45,11 +45,20 @@ export const MARKER = "checks-v3";
 
 export class Refusal extends Error {}
 
-/** Reads the rewrite's "Q: … / A: …" reply; a missing answer line keeps the original key. */
+/**
+ * Reads the rewrite's "Q: … / A: …" reply, tolerating markdown and labels like "Question:".
+ * Never throws: an unreadable reply comes back with an empty question, so the call that was
+ * paid for is still booked and the draft is rejected honestly.
+ */
 export function parseRewrite(text: string, fallbackKey: string): { question: string; answerKey: string } {
-  const q = /^\s*Q:\s*(.+)$/im.exec(text)?.[1]?.trim() ?? "";
-  const a = /^\s*A:\s*(.+)$/im.exec(text)?.[1]?.trim() ?? "";
-  if (!q) throw new Error("the rewrite came back without a question");
+  const lines = text
+    .replace(/[*_`#>]/g, "")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const labelled = (re: RegExp) => lines.map((l) => re.exec(l)?.[1]?.trim()).find((x) => x);
+  const q = labelled(/^(?:Q|Question)\s*[:.\-]\s*(.+)$/i) ?? lines.find((l) => l.endsWith("?")) ?? "";
+  const a = labelled(/^(?:A|Answer)\s*[:.\-]\s*(.+)$/i) ?? "";
   return { question: q.replace(/^["“]|["”]$/g, "").slice(0, 400), answerKey: (a || fallbackKey).slice(0, 400) };
 }
 
