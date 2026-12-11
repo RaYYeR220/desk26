@@ -7,12 +7,13 @@ import type { Verdict } from "./types.ts";
  * - `direction`: leaving names and numbers aside, does it point the same way as the key?
  *
  * One choice question let a confident wrong name through as "partly" (a wrong specific sounds
- * like the right kind of answer). Splitting it lets a wrong specific count against the answer
- * on its own, and the verdict follows from the three probabilities by plain arithmetic:
- *   kept   = specific and not contradicted
- *   partly = specific but also contradicted (hedged, or right plus wrong),
- *            or no specific, nothing wrong, right direction
- *   faded  = a wrong specific, or nothing specific and the wrong direction
+ * like the right kind of answer). Splitting it lets a wrong specific count against the answer on
+ * its own. The verdict is a plain rule over the three probabilities:
+ *   kept   the specific, surely (0.9+), and nothing contradicting it
+ *   faded  a wrong specific (contradicted, 0.75+, without the right one)
+ *   partly the right specific hedged with a wrong one, or no specific but the right direction
+ *   faded  anything else: no specific and the wrong direction, or nothing at all
+ * The kept / partly / faded probabilities shown to the sitter are the same checks combined.
  */
 export interface Checks {
   specific: number;
@@ -20,8 +21,10 @@ export interface Checks {
   direction: number;
 }
 
-/** An answer counts as kept only when the checks make that at least this likely. */
-export const KEPT_AT = 0.5;
+/** How sure the marker must be that the answer states the specific before it counts as kept. */
+export const SPECIFIC_AT = 0.9;
+/** How sure the marker must be of a contradiction before a wrong specific fades the answer. */
+export const WRONG_AT = 0.75;
 
 const clamp = (p: number) => Math.min(1, Math.max(0, Number.isFinite(p) ? p : 0));
 const round = (p: number) => Math.round(p * 100) / 100;
@@ -37,6 +40,10 @@ export function fromChecks(raw: Checks): { verdict: Verdict; choice: Verdict; pr
   };
   const ranked = (Object.entries(probabilities) as [Verdict, number][]).sort((a, b) => b[1] - a[1]);
   const choice = ranked[0][0];
-  const verdict: Verdict = probabilities.kept >= KEPT_AT ? "kept" : probabilities.partly >= probabilities.faded ? "partly" : "faded";
+  let verdict: Verdict;
+  if (s >= SPECIFIC_AT && c < 0.5) verdict = "kept";
+  else if (c >= WRONG_AT && s < 0.5) verdict = "faded";
+  else if ((s >= 0.5 && c >= 0.5) || d >= 0.5) verdict = "partly";
+  else verdict = "faded";
   return { verdict, choice, probabilities, confidence: round(ranked[0][1]) };
 }

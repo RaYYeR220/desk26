@@ -37,7 +37,7 @@ export interface MarkResult {
 }
 
 /** Which marking setup produced a verdict, so eval results say what they measured. */
-export const MARKER = "checks-v2";
+export const MARKER = "checks-v3";
 
 export class Refusal extends Error {}
 

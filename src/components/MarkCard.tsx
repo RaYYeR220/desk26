@@ -85,7 +85,7 @@ export function MarkCard({ r, fresh, date }: { r: Revealed; fresh: boolean; date
             {r.dontRemember
               ? "“I don't remember” is marked faded without asking the marker."
               : r.checks
-                ? "Kept needs the specific right and nothing that contradicts it. Kept counts 1, partly a half."
+                ? "Kept needs the marker sure of the specific and nothing that contradicts it; a wrong specific fades. Kept counts 1, partly a half."
                 : leaned
                   ? `The marker leaned ${leaned}. An answer counts as kept only when the marker is at least 60% sure.`
                   : "Kept counts 1, partly a half, faded nothing."}

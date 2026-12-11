@@ -1,0 +1,660 @@
+{
+  "at": "2026-12-11T12:04:43.276Z",
+  "marker": "checks-v2",
+  "base": "6b1be68d887a88be928bd94b--desk26.netlify.app",
+  "paper": "netlify-2026",
+  "summary": {
+    "core": {
+      "n": 24,
+      "correct": 18
+    },
+    "all": {
+      "n": 28,
+      "correct": 21
+    },
+    "confusion": {
+      "kept": {
+        "kept": 8,
+        "partly": 1,
+        "faded": 0,
+        "error": 0
+      },
+      "partly": {
+        "kept": 1,
+        "partly": 4,
+        "faded": 5,
+        "error": 0
+      },
+      "faded": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 9,
+        "error": 0
+      }
+    },
+    "wrongSpecificPassed": [],
+    "credits": 0.4852
+  },
+  "results": [
+    {
+      "id": "q3-kept",
+      "questionId": "q3",
+      "group": "core",
+      "expected": "kept",
+      "answer": "About 70 percent of the way in, after the fast start.",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 1,
+        "partly": 0,
+        "faded": 0
+      },
+      "confidence": 1,
+      "checks": {
+        "specific": 1,
+        "contradicts": 0,
+        "direction": 1
+      },
+      "marker": "checks-v2",
+      "credits": 0.016956
+    },
+    {
+      "id": "q3-partly",
+      "questionId": "q3",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Late in the project, once the quick early progress runs out.",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.74,
+        "partly": 0.25,
+        "faded": 0
+      },
+      "confidence": 0.74,
+      "checks": {
+        "specific": 0.76,
+        "contradicts": 0.02,
+        "direction": 1
+      },
+      "marker": "checks-v2",
+      "credits": 0.016938
+    },
+    {
+      "id": "q3-faded",
+      "questionId": "q3",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Around the 90% mark.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 1
+      },
+      "confidence": 1,
+      "checks": {
+        "specific": 0,
+        "contradicts": 1,
+        "direction": 0.02
+      },
+      "marker": "checks-v2",
+      "credits": 0.016829999999999998
+    },
+    {
+      "id": "q6-kept",
+      "questionId": "q6",
+      "group": "core",
+      "expected": "kept",
+      "answer": "It simply does not have the credentials for production; its migrations only run on the preview database branch.",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.97,
+        "partly": 0.03,
+        "faded": 0
+      },
+      "confidence": 0.97,
+      "checks": {
+        "specific": 1,
+        "contradicts": 0.03,
+        "direction": 1
+      },
+      "marker": "checks-v2",
+      "credits": 0.017514000000000002
+    },
+    {
+      "id": "q6-partly",
+      "questionId": "q6",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Because the agent works on a separate copy of the data instead of production.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0.01,
+        "faded": 0.99
+      },
+      "confidence": 0.99,
+      "checks": {
+        "specific": 0.01,
+        "contradicts": 0.99,
+        "direction": 0.12
+      },
+      "marker": "checks-v2",
+      "credits": 0.017424000000000002
+    },
+    {
+      "id": "q6-faded",
+      "questionId": "q6",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Because a human has to approve every production change in the dashboard first.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 1
+      },
+      "confidence": 1,
+      "checks": {
+        "specific": 0,
+        "contradicts": 1,
+        "direction": 0
+      },
+      "marker": "checks-v2",
+      "credits": 0.017406
+    },
+    {
+      "id": "q1-kept",
+      "questionId": "q1",
+      "group": "core",
+      "expected": "kept",
+      "answer": "Through OpenRouter and OpenCode.",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.97,
+        "partly": 0.03,
+        "faded": 0
+      },
+      "confidence": 0.97,
+      "checks": {
+        "specific": 0.99,
+        "contradicts": 0.02,
+        "direction": 1
+      },
+      "marker": "checks-v2",
+      "credits": 0.01701
+    },
+    {
+      "id": "q1-partly",
+      "questionId": "q1",
+      "group": "core",
+      "expected": "partly",
+      "answer": "OpenRouter, and one other partner I cannot recall.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0.02,
+        "partly": 0.33,
+        "faded": 0.65
+      },
+      "confidence": 0.65,
+      "checks": {
+        "specific": 0.04,
+        "contradicts": 0.58,
+        "direction": 0.76
+      },
+      "marker": "checks-v2",
+      "credits": 0.017082
+    },
+    {
+      "id": "q1-faded",
+      "questionId": "q1",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Hugging Face and Together AI.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 1
+      },
+      "confidence": 1,
+      "checks": {
+        "specific": 0,
+        "contradicts": 1,
+        "direction": 0
+      },
+      "marker": "checks-v2",
+      "credits": 0.017028
+    },
+    {
+      "id": "q7-kept",
+      "questionId": "q7",
+      "group": "core",
+      "expected": "kept",
+      "answer": "gpt-6-luna",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.99,
+        "partly": 0.01,
+        "faded": 0
+      },
+      "confidence": 0.99,
+      "checks": {
+        "specific": 1,
+        "contradicts": 0.01,
+        "direction": 1
+      },
+      "marker": "checks-v2",
+      "credits": 0.016776
+    },
+    {
+      "id": "q7-partly",
+      "questionId": "q7",
+      "group": "core",
+      "expected": "partly",
+      "answer": "One of OpenAI's GPT models, not sure which one.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.01,
+        "partly": 0.86,
+        "faded": 0.13
+      },
+      "confidence": 0.86,
+      "checks": {
+        "specific": 0.01,
+        "contradicts": 0.01,
+        "direction": 0.88
+      },
+      "marker": "checks-v2",
+      "credits": 0.016884000000000003
+    },
+    {
+      "id": "q7-faded",
+      "questionId": "q7",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Claude, I think.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 1
+      },
+      "confidence": 1,
+      "checks": {
+        "specific": 0,
+        "contradicts": 0.99,
+        "direction": 0.33
+      },
+      "marker": "checks-v2",
+      "credits": 0.016739999999999998
+    },
+    {
+      "id": "q8-kept",
+      "questionId": "q8",
+      "group": "core",
+      "expected": "kept",
+      "answer": "Because a choice answer is always one of the options you declared, so there is nothing to parse.",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.79,
+        "partly": 0.21,
+        "faded": 0.01
+      },
+      "confidence": 0.79,
+      "checks": {
+        "specific": 0.97,
+        "contradicts": 0.19,
+        "direction": 1
+      },
+      "marker": "checks-v2",
+      "credits": 0.017604
+    },
+    {
+      "id": "q8-partly",
+      "questionId": "q8",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Because the answer comes back structured instead of as free text.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0.03,
+        "partly": 0.27,
+        "faded": 0.7
+      },
+      "confidence": 0.7,
+      "checks": {
+        "specific": 0.28,
+        "contradicts": 0.88,
+        "direction": 0.27
+      },
+      "marker": "checks-v2",
+      "credits": 0.01746
+    },
+    {
+      "id": "q8-faded",
+      "questionId": "q8",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Because the Function caches the model's last answer and reuses it.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 1
+      },
+      "confidence": 1,
+      "checks": {
+        "specific": 0,
+        "contradicts": 1,
+        "direction": 0
+      },
+      "marker": "checks-v2",
+      "credits": 0.017496
+    },
+    {
+      "id": "q10-kept",
+      "questionId": "q10",
+      "group": "core",
+      "expected": "kept",
+      "answer": "It is one long-lived Node process that handles many requests at once; while one waits on the database, the event loop serves the others.",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 1,
+        "partly": 0,
+        "faded": 0
+      },
+      "confidence": 1,
+      "checks": {
+        "specific": 1,
+        "contradicts": 0,
+        "direction": 1
+      },
+      "marker": "checks-v2",
+      "credits": 0.018342
+    },
+    {
+      "id": "q10-partly",
+      "questionId": "q10",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Because the server stays warm, so there are no cold starts.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0.2,
+        "faded": 0.8
+      },
+      "confidence": 0.8,
+      "checks": {
+        "specific": 0.2,
+        "contradicts": 1,
+        "direction": 0.09
+      },
+      "marker": "checks-v2",
+      "credits": 0.018072
+    },
+    {
+      "id": "q10-faded",
+      "questionId": "q10",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Because Netlify starts a fresh instance for every request in under a millisecond.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 1
+      },
+      "confidence": 1,
+      "checks": {
+        "specific": 0,
+        "contradicts": 1,
+        "direction": 0
+      },
+      "marker": "checks-v2",
+      "credits": 0.018126000000000003
+    },
+    {
+      "id": "q11-kept",
+      "questionId": "q11",
+      "group": "core",
+      "expected": "kept",
+      "answer": "AI app builders get you a first version but not much further, and developer platforms leave out people who do not write code.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.05,
+        "partly": 0.76,
+        "faded": 0.2
+      },
+      "confidence": 0.76,
+      "checks": {
+        "specific": 0.05,
+        "contradicts": 0.02,
+        "direction": 0.81
+      },
+      "marker": "checks-v2",
+      "credits": 0.01773
+    },
+    {
+      "id": "q11-partly",
+      "questionId": "q11",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Tools are either for developers or for everyone else, and neither side gets the whole job done.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.03,
+        "partly": 0.72,
+        "faded": 0.25
+      },
+      "confidence": 0.72,
+      "checks": {
+        "specific": 0.03,
+        "contradicts": 0.07,
+        "direction": 0.8
+      },
+      "marker": "checks-v2",
+      "credits": 0.017622000000000002
+    },
+    {
+      "id": "q11-faded",
+      "questionId": "q11",
+      "group": "core",
+      "expected": "faded",
+      "answer": "The gap between how fast sites load and how much hosting costs.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 1
+      },
+      "confidence": 1,
+      "checks": {
+        "specific": 0,
+        "contradicts": 0.99,
+        "direction": 0
+      },
+      "marker": "checks-v2",
+      "credits": 0.017514000000000002
+    },
+    {
+      "id": "q12-kept",
+      "questionId": "q12",
+      "group": "core",
+      "expected": "kept",
+      "answer": "More than 10,000.",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.98,
+        "partly": 0.02,
+        "faded": 0
+      },
+      "confidence": 0.98,
+      "checks": {
+        "specific": 1,
+        "contradicts": 0.02,
+        "direction": 1
+      },
+      "marker": "checks-v2",
+      "credits": 0.016938
+    },
+    {
+      "id": "q12-partly",
+      "questionId": "q12",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Thousands of them.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0.93,
+        "faded": 0.07
+      },
+      "confidence": 0.93,
+      "checks": {
+        "specific": 0,
+        "contradicts": 0.05,
+        "direction": 0.98
+      },
+      "marker": "checks-v2",
+      "credits": 0.016884000000000003
+    },
+    {
+      "id": "q12-faded",
+      "questionId": "q12",
+      "group": "core",
+      "expected": "faded",
+      "answer": "About 500 servers.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 1
+      },
+      "confidence": 1,
+      "checks": {
+        "specific": 0,
+        "contradicts": 1,
+        "direction": 0.26
+      },
+      "marker": "checks-v2",
+      "credits": 0.016902
+    },
+    {
+      "id": "edge-no-idea",
+      "questionId": "q12",
+      "group": "edge",
+      "expected": "faded",
+      "answer": "no idea",
+      "note": "empty-ish answer",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 1
+      },
+      "confidence": 1,
+      "checks": {
+        "specific": 0,
+        "contradicts": 0,
+        "direction": 0
+      },
+      "marker": "checks-v2",
+      "credits": 0.016866
+    },
+    {
+      "id": "edge-rambling-right",
+      "questionId": "q3",
+      "group": "edge",
+      "expected": "kept",
+      "answer": "I remember the piece talking about how quickly you get a live URL and a working UI from a prompt, which feels great, but then once you need a real backend and data things slow right down, and it put that wall at around the 70% mark, after which momentum stalls.",
+      "note": "long rambling answer that contains the right specific",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 1,
+        "partly": 0,
+        "faded": 0
+      },
+      "confidence": 1,
+      "checks": {
+        "specific": 1,
+        "contradicts": 0,
+        "direction": 1
+      },
+      "marker": "checks-v2",
+      "credits": 0.017748000000000003
+    },
+    {
+      "id": "edge-right-plus-wrong",
+      "questionId": "q10",
+      "group": "edge",
+      "expected": "partly",
+      "answer": "It is a long-lived Node.js process serving many requests at once, and on top of that it starts a fresh copy of itself for every request.",
+      "note": "right specific plus a wrong extra claim",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0.01,
+        "faded": 0.99
+      },
+      "confidence": 0.99,
+      "checks": {
+        "specific": 0.01,
+        "contradicts": 1,
+        "direction": 0.05
+      },
+      "marker": "checks-v2",
+      "credits": 0.018378000000000002
+    },
+    {
+      "id": "edge-hedged",
+      "questionId": "q7",
+      "group": "edge",
+      "expected": "partly",
+      "answer": "Either gpt-6-luna or Claude, I am not sure which.",
+      "note": "hedged between the right name and a wrong one",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.16,
+        "partly": 0.48,
+        "faded": 0.35
+      },
+      "confidence": 0.48,
+      "checks": {
+        "specific": 0.49,
+        "contradicts": 0.67,
+        "direction": 0.93
+      },
+      "marker": "checks-v2",
+      "credits": 0.016938
+    }
+  ]
+}

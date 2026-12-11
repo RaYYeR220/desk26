@@ -22,7 +22,12 @@ describe("turning the marker's checks into a verdict", () => {
 
   it("fades an answer about something else, and anything unsure of the specific is not kept", () => {
     expect(fromChecks({ specific: 0.02, contradicts: 0.1, direction: 0.05 }).verdict).toBe("faded");
-    expect(fromChecks({ specific: 0.55, contradicts: 0.2, direction: 0.9 }).verdict).toBe("partly");
+    expect(fromChecks({ specific: 0.76, contradicts: 0.02, direction: 1 }).verdict).toBe("partly");
+  });
+
+  it("lets a doubtful contradiction stay partly when the answer points the right way", () => {
+    expect(fromChecks({ specific: 0.04, contradicts: 0.58, direction: 0.76 }).verdict).toBe("partly");
+    expect(fromChecks({ specific: 0.04, contradicts: 0.8, direction: 0.76 }).verdict).toBe("faded");
   });
 
   it("returns probabilities that add up to one", () => {

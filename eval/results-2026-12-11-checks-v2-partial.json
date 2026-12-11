@@ -1,0 +1,128 @@
+{
+  "at": "2026-12-11T12:03:46.750Z",
+  "marker": "checks-v2",
+  "base": "6b1be68d887a88be928bd94b--desk26.netlify.app",
+  "paper": "netlify-2026",
+  "summary": {
+    "core": {
+      "n": 4,
+      "correct": 3
+    },
+    "all": {
+      "n": 4,
+      "correct": 3
+    },
+    "confusion": {
+      "kept": {
+        "kept": 1,
+        "partly": 0,
+        "faded": 0,
+        "error": 0
+      },
+      "partly": {
+        "kept": 0,
+        "partly": 1,
+        "faded": 1,
+        "error": 0
+      },
+      "faded": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 1,
+        "error": 0
+      }
+    },
+    "wrongSpecificPassed": [],
+    "credits": 0.0701
+  },
+  "results": [
+    {
+      "id": "q3-faded",
+      "questionId": "q3",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Around the 90% mark.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 1
+      },
+      "confidence": 1,
+      "checks": {
+        "specific": 0,
+        "contradicts": 1,
+        "direction": 0.02
+      },
+      "marker": "checks-v2",
+      "credits": 0.016829999999999998
+    },
+    {
+      "id": "q10-kept",
+      "questionId": "q10",
+      "group": "core",
+      "expected": "kept",
+      "answer": "It is one long-lived Node process that handles many requests at once; while one waits on the database, the event loop serves the others.",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 1,
+        "partly": 0,
+        "faded": 0
+      },
+      "confidence": 1,
+      "checks": {
+        "specific": 1,
+        "contradicts": 0,
+        "direction": 1
+      },
+      "marker": "checks-v2",
+      "credits": 0.018342
+    },
+    {
+      "id": "q10-partly",
+      "questionId": "q10",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Because the server stays warm, so there are no cold starts.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0.2,
+        "faded": 0.8
+      },
+      "confidence": 0.8,
+      "checks": {
+        "specific": 0.2,
+        "contradicts": 1,
+        "direction": 0.09
+      },
+      "marker": "checks-v2",
+      "credits": 0.018072
+    },
+    {
+      "id": "q12-partly",
+      "questionId": "q12",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Thousands of them.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0,
+        "partly": 0.93,
+        "faded": 0.07
+      },
+      "confidence": 0.93,
+      "checks": {
+        "specific": 0,
+        "contradicts": 0.05,
+        "direction": 0.98
+      },
+      "marker": "checks-v2",
+      "credits": 0.016884000000000003
+    }
+  ]
+}
