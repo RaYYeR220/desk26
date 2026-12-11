@@ -68,7 +68,8 @@ export function TranscriptPage({ tid }: { tid: string }) {
       <ul>
         {t.perSource.map((s) => (
           <li key={s.sourceId}>
-            {s.url ? <a href={s.url}>{s.title}</a> : s.title}: {s.score} / {s.of} ({s.pct}%)
+            {s.url ? <a href={s.url}>{s.title}</a> : s.title}
+            {!s.url && s.site ? <span className="muted"> ({s.site})</span> : null}: {s.score} / {s.of} ({s.pct}%)
           </li>
         ))}
       </ul>
@@ -93,7 +94,7 @@ export function TranscriptPage({ tid }: { tid: string }) {
             {i.n}. {i.question} <span className="muted">({i.verdict})</span>
           </p>
           {t.sharedAnswers && i.answer && <p>Answer: {i.answer}</p>}
-          {i.quote ? <blockquote>The line you forgot: “{i.quote}” — {i.url ? <a href={i.url}>{i.sourceTitle}</a> : i.sourceTitle}</blockquote> : <p className="muted">Answer key: {i.answerKey}</p>}
+          {i.quote ? <blockquote>The line you forgot: “{i.quote}” — {i.url ? <a href={i.url}>{i.sourceTitle}</a> : `${i.sourceTitle}${i.site ? ` (${i.site})` : ""}`}</blockquote> : <p className="muted">Answer key: {i.answerKey}</p>}
         </div>
       ))}
       {sid && <Resit sid={sid} />}

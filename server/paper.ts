@@ -3,9 +3,11 @@ import { creditsFor, type Budget, type Usage } from "./budget.ts";
 import type { ReadResult } from "./extract.ts";
 import type { EventBus, PaperStore } from "./papers.ts";
 import { quoteFound } from "./quote.ts";
+import { questionShape } from "./shape.ts";
+import { shareTitle, siteOf } from "./share.ts";
 import { MAX_QUESTIONS, selectQuestions } from "./select.ts";
 import { MEMORY_NOTE } from "./sources/index.ts";
-import { windowText } from "./sources/window.ts";
+import { windowFor, windowText } from "./sources/window.ts";
 import type { Basis, Candidate, Draft, Origin, Paper, PaperEvent, PaperEventBody, PaperSource, PaperStats, PublicQuestion } from "./types.ts";
 import { errorText, mapLimit, shortHash, TimeoutError, withTimeout } from "./util.ts";
 
@@ -54,6 +56,7 @@ const emptyStats = (sources: number): PaperStats => ({
   read: 0,
   unreadable: 0,
   drafted: 0,
+  rejectedShape: 0,
   quoteMissing: 0,
   struckBlind: 0,
   accepted: 0,
@@ -63,6 +66,7 @@ const emptyStats = (sources: number): PaperStats => ({
 });
 
 export function newPaper(input: { id: string; title: string; sources: SourceInput[] }, now: number): Paper {
+  const size = windowFor(input.sources.length);
   const sources: PaperSource[] = input.sources.map((s, i) => {
     const full = s.basis === "text" ? (s.text ?? "").trim() : "";
     return {
@@ -72,7 +76,7 @@ export function newPaper(input: { id: string; title: string; sources: SourceInpu
       title: s.title.trim().slice(0, 200) || "Untitled",
       author: s.author?.trim().slice(0, 120) || undefined,
       url: s.basis === "url" ? s.url : undefined,
-      text: s.basis === "text" ? windowText(full, shortHash(`${s.title}\u0000${full.length}`)) : undefined,
+      text: s.basis === "text" ? windowText(full, shortHash(`${s.title}\u0000${full.length}`), size) : undefined,
       chars: s.basis === "text" ? Math.max(full.length, s.chars ?? 0) : 0,
       status: "pending",
     };
@@ -94,14 +98,18 @@ export function publicQuestions(paper: Paper): PublicQuestion[] {
   return paper.questionIds.map((id, i) => {
     const c = paper.candidates.find((x) => x.id === id)!;
     const s = paper.sources.find((x) => x.id === c.sourceId);
-    return { id: c.id, n: i + 1, sourceId: c.sourceId, sourceTitle: s?.title ?? "", kind: c.kind, question: c.question, check: c.check };
+    return { id: c.id, n: i + 1, sourceId: c.sourceId, sourceTitle: s ? shareTitle(s) : "", kind: c.kind, question: c.question, check: c.check };
   });
 }
 
 const STALL_MS = 15 * 60_000;
 
-/** The paper as anyone with its link sees it: no keys, no quotes, no source text. */
-export function publicPaper(paper: Paper, now: number) {
+/**
+ * The paper as anyone with its link sees it: no keys, no quotes, no source text, and links
+ * reduced to their site unless the viewer owns the paper (or its sources are public pages).
+ */
+export function publicPaper(paper: Paper, now: number, opts: { links?: boolean } = {}) {
+  const links = opts.links === true || paper.publicLinks === true;
   const stalled = paper.status === "setting" && now - paper.createdAt > STALL_MS;
   const memory = paper.candidates.some((c) => c.check === "memory" && paper.questionIds.includes(c.id));
   return {
@@ -112,11 +120,23 @@ export function publicPaper(paper: Paper, now: number) {
     failure: stalled ? "The board stopped before finishing this paper." : paper.failure,
     createdAt: paper.createdAt,
     finishedAt: paper.finishedAt,
-    sources: paper.sources.map((s) => ({ id: s.id, origin: s.origin, basis: s.basis, title: s.title, author: s.author, url: s.url, chars: s.chars, status: s.status, reason: s.reason })),
+    sources: paper.sources.map((s) => ({
+      id: s.id,
+      origin: s.origin,
+      basis: s.basis,
+      title: links ? s.title : shareTitle(s),
+      author: s.author,
+      site: siteOf(s.url),
+      url: links ? s.url : undefined,
+      chars: s.chars,
+      status: s.status,
+      reason: s.reason,
+    })),
     questions: paper.status === "ready" ? publicQuestions(paper) : [],
     stats: paper.stats,
     estimateCredits: paper.estimateCredits,
     memoryNote: memory ? MEMORY_NOTE : undefined,
+    linksShown: links,
   };
 }
 
@@ -189,6 +209,14 @@ export async function setPaper(paper: Paper, deps: SetterDeps, release: () => Pr
     stats.drafted++;
     await events.emit({ type: "question.drafted", questionId: c.id, sourceId: src.id, kind: c.kind, question: c.question });
 
+    const shape = questionShape(c.question);
+    if (shape) {
+      c.state = "rejectedShape";
+      c.reason = shape;
+      stats.rejectedShape++;
+      await events.emit({ type: "question.rejectedShape", questionId: c.id, sourceId: src.id, reason: shape });
+      return;
+    }
     if (src.basis === "memory") {
       c.state = "accepted";
       c.quote = "";
@@ -244,13 +272,13 @@ export async function setPaper(paper: Paper, deps: SetterDeps, release: () => Pr
         src.status = "unreadable";
         src.reason = r.reason;
         stats.unreadable++;
-        await events.emit({ type: "source.unreadable", sourceId: src.id, title: src.title, url: src.url, reason: r.reason });
+        await events.emit({ type: "source.unreadable", sourceId: src.id, title: shareTitle(src), site: siteOf(src.url), reason: r.reason });
         return;
       }
       src.title = r.title.slice(0, 200);
       src.author = r.byline?.slice(0, 120);
       src.chars = r.text.length;
-      src.text = windowText(r.text, src.url!);
+      src.text = windowText(r.text, src.url!, windowFor(paper.sources.length));
     }
     src.status = "read";
     stats.read++;

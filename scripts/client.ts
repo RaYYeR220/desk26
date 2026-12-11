@@ -55,11 +55,13 @@ export function describeEvent(e: PaperEvent): string {
     case "source.read":
       return `read ${e.sourceId} "${e.title}" (${e.chars} chars)`;
     case "source.unreadable":
-      return `UNREADABLE ${e.sourceId} ${e.url}: ${e.reason}`;
+      return `UNREADABLE ${e.sourceId} ${e.site ?? e.title}: ${e.reason}`;
     case "source.failed":
       return `FAILED ${e.sourceId}: ${e.reason} ${e.detail ?? ""}`;
     case "question.drafted":
       return `drafted ${e.questionId} [${e.kind}] ${e.question}`;
+    case "question.rejectedShape":
+      return `  two-part, rejected ${e.questionId}: ${e.reason}`;
     case "question.quoteMissing":
       return `  quote missing ${e.questionId}`;
     case "question.struckBlind":

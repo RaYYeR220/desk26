@@ -14,6 +14,8 @@ function describe(e: PaperEvent): string {
       return `${e.sourceId} "${e.title}": ${e.reason}.${e.detail ? ` (${e.detail})` : ""}`;
     case "question.drafted":
       return `Drafted ${e.questionId} (${e.kind}) from ${e.sourceId}: ${e.question}`;
+    case "question.rejectedShape":
+      return `Rejected ${e.questionId}: it ${e.reason}.`;
     case "question.quoteMissing":
       return `Struck ${e.questionId}: its supporting quote isn't in the text.`;
     case "question.struckBlind":
@@ -40,7 +42,7 @@ export function PaperPage({ id }: { id: string }) {
     api.paper(id).then(setPaper, (e) => setError(e.message));
     api.classStats(id).then(setCls, () => {});
     const es = new EventSource(`/api/papers/${id}/events`);
-    const types = ["paper.started", "source.read", "source.unreadable", "source.failed", "question.drafted", "question.quoteMissing", "question.struckBlind", "question.accepted", "question.dropped", "paper.ready", "paper.failed"];
+    const types = ["paper.started", "source.read", "source.unreadable", "source.failed", "question.drafted", "question.rejectedShape", "question.quoteMissing", "question.struckBlind", "question.accepted", "question.dropped", "paper.ready", "paper.failed"];
     for (const t of types) {
       es.addEventListener(t, (m) => {
         const e = JSON.parse((m as MessageEvent).data) as PaperEvent;
@@ -94,7 +96,8 @@ export function PaperPage({ id }: { id: string }) {
       <ul>
         {paper.sources.map((s) => (
           <li key={s.id}>
-            {s.id}: {s.url ? <a href={s.url}>{s.title}</a> : s.title} {s.author ? `— ${s.author}` : ""} <span className="muted">[{s.status}{s.reason ? `: ${s.reason}` : ""}]</span>
+            {s.id}: {s.url ? <a href={s.url}>{s.title}</a> : s.title} {s.author ? `— ${s.author}` : ""} {!s.url && s.site && s.site !== s.title ? <span className="muted">({s.site})</span> : null}{" "}
+            <span className="muted">[{s.status}{s.reason ? `: ${s.reason}` : ""}]</span>
           </li>
         ))}
       </ul>

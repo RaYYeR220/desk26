@@ -44,7 +44,7 @@ export interface Draft {
   kind: QuestionKind;
 }
 
-export type CandidateState = "drafted" | "quoteMissing" | "struckBlind" | "accepted" | "dropped";
+export type CandidateState = "drafted" | "rejectedShape" | "quoteMissing" | "struckBlind" | "accepted" | "dropped";
 
 export interface Candidate extends Draft {
   id: string;
@@ -76,6 +76,7 @@ export interface PaperStats {
   read: number;
   unreadable: number;
   drafted: number;
+  rejectedShape: number;
   quoteMissing: number;
   struckBlind: number;
   accepted: number;
@@ -99,6 +100,10 @@ export interface Paper {
   estimateCredits: number;
   /** Stable public name, e.g. `netlify-2026`. */
   alias?: string;
+  /** Hash of the token the creator got back; whoever holds it sees full links. */
+  ownerHash?: string;
+  /** Sources are public pages (the seeded Netlify paper), so everyone sees full links. */
+  publicLinks?: boolean;
 }
 
 /** A question as a sitter sees it: no key, no quote. */
@@ -120,9 +125,10 @@ export interface PaperEventBase {
 export type PaperEventBody =
   | { type: "paper.started"; title: string; sources: number; estimateCredits: number }
   | { type: "source.read"; sourceId: string; title: string; chars: number; basis: Basis }
-  | { type: "source.unreadable"; sourceId: string; title: string; url?: string; reason: string }
+  | { type: "source.unreadable"; sourceId: string; title: string; site?: string; reason: string }
   | { type: "source.failed"; sourceId: string; title: string; reason: string; detail?: string }
   | { type: "question.drafted"; questionId: string; sourceId: string; kind: QuestionKind; question: string }
+  | { type: "question.rejectedShape"; questionId: string; sourceId: string; reason: string }
   | { type: "question.quoteMissing"; questionId: string; sourceId: string }
   | { type: "question.struckBlind"; questionId: string; sourceId: string; blindAnswer: string; probability: number }
   | { type: "question.accepted"; questionId: string; sourceId: string; probability: number | null; check: Candidate["check"] }
@@ -159,6 +165,8 @@ export interface TranscriptItem {
   kind: QuestionKind;
   sourceId: string;
   sourceTitle: string;
+  site?: string;
+  /** Only on papers whose sources are public pages. */
   url?: string;
   check: Candidate["check"];
   verdict: Verdict | "unanswered";
@@ -178,7 +186,7 @@ export interface Transcript {
   seconds: number;
   keptPct: number;
   counts: Record<Verdict | "unanswered", number>;
-  perSource: { sourceId: string; title: string; url?: string; score: number; of: number; pct: number }[];
+  perSource: { sourceId: string; title: string; site?: string; url?: string; score: number; of: number; pct: number }[];
   stuck: TranscriptItem[];
   faded: TranscriptItem[];
   items: TranscriptItem[];

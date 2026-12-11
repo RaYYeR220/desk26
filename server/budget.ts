@@ -36,19 +36,20 @@ export interface LedgerEntry extends Usage {
   estimated?: boolean;
 }
 
-// Token budgets the estimate assumes per call, from measured calls (rounded up).
-const DRAFT_PROMPT_TOKENS = 1400;
-const DRAFT_OUT_TOKENS = 450;
+// Token budgets the estimate assumes per call, from the ledger of real papers (avg draft:
+// ~1,320 prompt tokens + the text, 350-440 out; blind 81 in / 39 out; judge 300 in), rounded up.
+const DRAFT_PROMPT_TOKENS = 1350;
+const DRAFT_OUT_TOKENS = 380;
 const CHARS_PER_TOKEN = 3.8;
-const BLIND = { inTok: 140, outTok: 120 };
-const JUDGE = { inTok: 240, outTok: 0 };
+const BLIND = { inTok: 90, outTok: 50 };
+const JUDGE = { inTok: 310, outTok: 0 };
 export const MARK_ESTIMATE = creditsFor("gpt-6-luna", 320, 0);
 
-/** Credits one paper is expected to cost before it starts (two candidates per source). */
-export function estimatePaper(sources: { basis: Basis; chars: number }[]): number {
+/** Credits one paper is expected to cost before it starts (two candidates per source, each read through a window of `window` chars). */
+export function estimatePaper(sources: { basis: Basis; chars: number }[], window = 5000): number {
   let total = 0;
   for (const s of sources) {
-    const textTokens = s.basis === "memory" ? 0 : Math.ceil(Math.min(s.chars || 5000, 5200) / CHARS_PER_TOKEN);
+    const textTokens = s.basis === "memory" ? 0 : Math.ceil(Math.min(s.chars || window, window) / CHARS_PER_TOKEN);
     total += creditsFor("claude-haiku-5-5", DRAFT_PROMPT_TOKENS + textTokens, DRAFT_OUT_TOKENS);
     if (s.basis !== "memory") total += 2 * (creditsFor("gpt-6-luna", BLIND.inTok, BLIND.outTok) + creditsFor("gpt-6-luna", JUDGE.inTok, JUDGE.outTok));
   }

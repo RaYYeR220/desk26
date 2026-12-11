@@ -1,6 +1,7 @@
 import type { Board } from "./board.ts";
 import type { Usage } from "./budget.ts";
 import type { Candidate, ClassStats, Mark, Paper, Sitting, Transcript, TranscriptItem, Verdict } from "./types.ts";
+import { shareTitle, siteOf } from "./share.ts";
 import { fnv1a, withTimeout } from "./util.ts";
 
 const SCORE: Record<Verdict | "unanswered", number> = { kept: 1, partly: 0.5, faded: 0, unanswered: 0 };
@@ -38,8 +39,9 @@ export function transcriptFrom(paper: Paper, sitting: Sitting, marks: Mark[], op
       question: c.question,
       kind: c.kind,
       sourceId: s.id,
-      sourceTitle: s.title,
-      url: s.url,
+      sourceTitle: shareTitle(s),
+      site: siteOf(s.url),
+      url: paper.publicLinks ? s.url : undefined,
       check: c.check,
       verdict: m?.verdict ?? "unanswered",
       probabilities: m?.probabilities ?? {},
@@ -59,7 +61,7 @@ export function transcriptFrom(paper: Paper, sitting: Sitting, marks: Mark[], op
     const mine = items.filter((it) => it.sourceId === s.id);
     if (!mine.length) continue;
     const score = mine.reduce((sum, it) => sum + SCORE[it.verdict], 0);
-    perSource.push({ sourceId: s.id, title: s.title, url: s.url, score, of: mine.length, pct: pct(score / mine.length) });
+    perSource.push({ sourceId: s.id, title: shareTitle(s), site: siteOf(s.url), url: paper.publicLinks ? s.url : undefined, score, of: mine.length, pct: pct(score / mine.length) });
   }
 
   return {

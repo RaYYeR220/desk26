@@ -1,11 +1,13 @@
 // Sets "Netlify's 2026" paper with the real board on a deployed Desk 26 and publishes it
 // under a stable name, so anyone can sit it without setting anything.
 //
-//   SEED_TOKEN=... node scripts/seed-netlify-paper.ts <baseUrl> --file <netlify-2026.json> [--count 10] [--alias netlify-2026] [--dry]
+//   SEED_TOKEN=... node scripts/seed-netlify-paper.ts <baseUrl> --file <netlify-2026.json> [--urls a,b,c] [--count 8] [--alias netlify-2026] [--dry]
 //
 // The JSON lists Netlify's 2026 blog posts and changelog entries ({ items: [{ kind, date,
-// title, url, body_chars? }] }). The paper is never written by hand: the script picks the
-// sources, and the deployed pipeline reads them, drafts, checks and strikes like any other.
+// title, url, body_chars? }] }). `--urls` picks sources from it by hand; otherwise the
+// script spreads them across the year. The paper itself is never written by hand: the
+// deployed pipeline reads the posts, drafts, checks and strikes like any other paper.
+// These are public posts, so the paper shows their full links to everyone.
 
 import { readFileSync } from "node:fs";
 import { client, describeEvent } from "./client.ts";
@@ -25,7 +27,8 @@ const flag = (name: string) => {
 };
 const base = args.find((a) => /^https?:\/\//.test(a));
 const file = flag("file");
-const count = Number(flag("count") ?? 10);
+const count = Number(flag("count") ?? 8);
+const urls = flag("urls")?.split(",").map((u) => u.trim()).filter(Boolean);
 const alias = flag("alias") ?? "netlify-2026";
 const dry = args.includes("--dry");
 
@@ -67,7 +70,9 @@ async function main() {
     process.exit(2);
   }
   const items = (JSON.parse(readFileSync(file, "utf8")) as { items: Item[] }).items;
-  const picked = pickItems(items, Math.min(10, count));
+  const picked = urls
+    ? urls.map((u) => items.find((i) => i.url === u) ?? (() => { throw new Error(`not in the list: ${u}`); })())
+    : pickItems(items, Math.min(8, count));
   console.log(`picked ${picked.length} of ${items.length}:`);
   for (const p of picked) console.log(`  ${p.date} ${p.kind.padEnd(9)} ${p.url}`);
   if (dry) return;
@@ -77,7 +82,7 @@ async function main() {
   const { call, follow } = client(base, { "x-desk26-seed": token });
 
   const preview = await call("POST", "/sources/preview", { origin: "links", content: picked.map((p) => p.url).join("\n") });
-  const { paperId, estimateCredits } = await call("POST", "/papers", { title: "Netlify's 2026", sources: preview.sources });
+  const { paperId, estimateCredits } = await call("POST", "/papers", { title: "Netlify's 2026", sources: preview.sources, publicLinks: true });
   console.log(`paper ${paperId}, estimate ${estimateCredits} credits`);
   const last = await follow(paperId, (e) => console.log(`  ${String(e.seq).padStart(3)} ${describeEvent(e)}`));
   if (last.type !== "paper.ready") {

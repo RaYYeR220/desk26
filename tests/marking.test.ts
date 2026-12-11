@@ -28,7 +28,7 @@ const paper: Paper = {
   ],
   candidates: [cand("q1", "s1"), cand("q2", "s1"), cand("q3", "s2"), cand("q4", "s3", "memory"), { ...cand("q5", "s2"), state: "struckBlind" }],
   questionIds: ["q1", "q2", "q3", "q4"],
-  stats: { sources: 3, read: 3, unreadable: 0, drafted: 5, quoteMissing: 0, struckBlind: 1, accepted: 4, dropped: 0, selected: 4, credits: 0.3 },
+  stats: { sources: 3, read: 3, unreadable: 0, drafted: 5, rejectedShape: 0, quoteMissing: 0, struckBlind: 1, accepted: 4, dropped: 0, selected: 4, credits: 0.3 },
   estimateCredits: 0.4,
 };
 
@@ -74,11 +74,14 @@ describe("transcriptFrom", () => {
     expect(t.keptPct).toBe(38); // (1 + 0.5) / 4
     expect(t.counts).toEqual({ kept: 1, partly: 1, faded: 1, unanswered: 1 });
     expect(t.seconds).toBe(125);
+    // a shareable transcript names a link's site, not the link
     expect(t.perSource).toEqual([
-      { sourceId: "s1", title: "Cache misses", url: "https://eng.example.com/cache", score: 1.5, of: 2, pct: 75 },
-      { sourceId: "s2", title: "TIL Postgres", url: undefined, score: 0, of: 1, pct: 0 },
-      { sourceId: "s3", title: "The Old Man and the Sea", url: undefined, score: 0, of: 1, pct: 0 },
+      { sourceId: "s1", title: "Cache misses", site: "eng.example.com", url: undefined, score: 1.5, of: 2, pct: 75 },
+      { sourceId: "s2", title: "TIL Postgres", site: undefined, url: undefined, score: 0, of: 1, pct: 0 },
+      { sourceId: "s3", title: "The Old Man and the Sea", site: undefined, url: undefined, score: 0, of: 1, pct: 0 },
     ]);
+    expect(JSON.stringify(t)).not.toContain("https://");
+    expect(transcriptFrom({ ...paper, publicLinks: true }, sitting, marks, { id: "t1", finishedAt: 1_125_000, shareAnswers: false }).perSource[0].url).toBe("https://eng.example.com/cache");
     expect(t.stuck.map((i) => i.questionId)).toEqual(["q1"]);
     expect(t.faded.map((i) => i.questionId)).toEqual(["q2", "q3", "q4"]);
     expect(t.faded[0].quote).toBe("The exact line for q2.");

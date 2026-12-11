@@ -10,7 +10,7 @@ import { windowText } from "./window.ts";
 
 export const YEAR = 2026;
 /** Most sources one paper reads. */
-export const MAX_SOURCES = 10;
+export const MAX_SOURCES = 8;
 /** Most candidates a preview lists to pick from. */
 export const MAX_CANDIDATES = 60;
 

@@ -17,11 +17,12 @@ export interface PublicPaper {
   failure?: string;
   createdAt: number;
   finishedAt?: number;
-  sources: { id: string; origin: Origin; basis: string; title: string; author?: string; url?: string; chars: number; status: string; reason?: string }[];
+  sources: { id: string; origin: Origin; basis: string; title: string; author?: string; site?: string; url?: string; chars: number; status: string; reason?: string }[];
   questions: PublicQuestion[];
   stats: PaperStats;
   estimateCredits: number;
   memoryNote?: string;
+  linksShown: boolean;
 }
 
 export interface Revealed {
@@ -35,6 +36,7 @@ export interface Revealed {
   quote: string | null;
   check: "read-checked" | "memory";
   sourceTitle: string;
+  site?: string;
   url?: string;
   blindAnswer: string | null;
 }
@@ -49,10 +51,21 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+/** The token that shows a paper's full links, kept only in the browser that set the paper. */
+export const ownerTokens = {
+  save(paperId: string, token: string) {
+    localStorage.setItem(`desk26.owner.${paperId}`, token);
+  },
+  get(paperId: string | undefined): string | null {
+    return paperId ? localStorage.getItem(`desk26.owner.${paperId}`) : null;
+  },
+};
+
+async function call<T>(method: string, path: string, body?: unknown, paperId?: string): Promise<T> {
+  const owner = ownerTokens.get(paperId);
   const res = await fetch(`/api${path}`, {
     method,
-    headers: body === undefined ? {} : { "content-type": "application/json" },
+    headers: { ...(body === undefined ? {} : { "content-type": "application/json" }), ...(owner ? { "x-desk26-owner": owner } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const json = await res.json().catch(() => ({}));
@@ -64,16 +77,16 @@ export const api = {
   budget: () => call<Budget>("GET", "/budget"),
   preview: (origin: Origin, content: string) => call<Preview>("POST", "/sources/preview", { origin, content }),
   createPaper: (title: string, sources: SourceCandidate[]) =>
-    call<{ paperId: string; estimateCredits: number }>("POST", "/papers", {
+    call<{ paperId: string; ownerToken: string; estimateCredits: number }>("POST", "/papers", {
       title,
       sources: sources.map((s) => ({ origin: s.origin, basis: s.basis, title: s.title, author: s.author, url: s.url, text: s.text, chars: s.chars })),
     }),
-  paper: (id: string) => call<PublicPaper>("GET", `/papers/${id}`),
+  paper: (id: string) => call<PublicPaper>("GET", `/papers/${id}`, undefined, id),
   classStats: (id: string) => call<ClassStats>("GET", `/papers/${id}/class`),
-  sit: (paperId: string, name: string) => call<{ sittingId: string; paper: PublicPaper }>("POST", `/papers/${paperId}/sittings`, { name }),
-  sitting: (sid: string) => call<{ sitting: { id: string; paperId: string; name: string; startedAt: number }; paper: PublicPaper; marks: Revealed[]; transcriptId: string | null }>("GET", `/sittings/${sid}`),
-  answer: (sid: string, questionId: string, answer: string | null) =>
-    call<Revealed>("POST", `/sittings/${sid}/answers`, answer === null ? { questionId, answer: "dont_remember" } : { questionId, answer }),
+  sit: (paperId: string, name: string) => call<{ sittingId: string; paper: PublicPaper }>("POST", `/papers/${paperId}/sittings`, { name }, paperId),
+  sitting: (sid: string, paperId?: string) => call<{ sitting: { id: string; paperId: string; name: string; startedAt: number }; paper: PublicPaper; marks: Revealed[]; transcriptId: string | null }>("GET", `/sittings/${sid}`, undefined, paperId),
+  answer: (sid: string, questionId: string, answer: string | null, paperId?: string) =>
+    call<Revealed>("POST", `/sittings/${sid}/answers`, answer === null ? { questionId, answer: "dont_remember" } : { questionId, answer }, paperId),
   finish: (sid: string, shareAnswers: boolean) => call<Transcript>("POST", `/sittings/${sid}/finish`, { shareAnswers }),
   transcript: (tid: string) => call<Transcript>("GET", `/transcripts/${tid}`),
   resit: (sid: string) => call<{ day: string; question: { id: string; question: string; kind: string; sourceTitle: string } | null; result?: Revealed | null; message?: string }>("GET", `/sittings/${sid}/resit`),

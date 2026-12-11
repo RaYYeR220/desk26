@@ -19,6 +19,7 @@ export function MarkView({ r }: { r: Revealed }) {
       {r.quote ? (
         <blockquote>
           “{r.quote}” — {r.url ? <a href={r.url}>{r.sourceTitle}</a> : r.sourceTitle}
+          {!r.url && r.site ? <span className="muted"> ({r.site})</span> : null}
         </blockquote>
       ) : (
         <p className="muted">
@@ -39,9 +40,10 @@ export function SittingPage({ sid }: { sid: string }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.sitting(sid).then(
+    api.sitting(sid, sessionStorage.getItem(`desk26.sitting.${sid}`) ?? undefined).then(
       (s) => {
         if (s.transcriptId) return navigate(`/t/${s.transcriptId}`);
+        sessionStorage.setItem(`desk26.sitting.${sid}`, s.paper.id);
         setPaper(s.paper);
         setMarks(Object.fromEntries(s.marks.map((m) => [m.questionId, m])));
       },
@@ -53,7 +55,7 @@ export function SittingPage({ sid }: { sid: string }) {
     setBusy(qid);
     setError(null);
     try {
-      const r = await api.answer(sid, qid, text);
+      const r = await api.answer(sid, qid, text, paper?.id);
       setMarks((m) => ({ ...m, [qid]: r }));
     } catch (e) {
       setError((e as Error).message);

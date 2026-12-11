@@ -59,7 +59,7 @@ export function parseDrafts(input: unknown): Draft[] {
 
 const WRITER_TEXT = `You write exam questions for a reader who says they read the piece in <source>. Write two questions that only someone who actually read THIS piece could answer.
 
-- Each question asks one thing (no "and" pairs), in at most 25 words, about a specific detail of this text: a claim, number, name, example, comparison or step in its argument. Prefer details a reader could still remember a month later over trivia.
+- Each question asks exactly one thing and ends with its only question mark: never hang a second question on it ("…, and why…", "…, and what…"). At most 25 words, about a specific detail of this text: a claim, number, name, example, comparison or step in its argument. Prefer details a reader could still remember a month later over trivia.
 - Someone who knows the topic well but never read this piece must not be able to answer from general knowledge. Don't ask what the piece is about, its title or author, or for opinions.
 - Don't give the answer away. Refer to "the piece" or "the author" with just enough context to point at the passage.
 - answerKey: the expected answer, at most 20 words.

@@ -74,13 +74,14 @@ describe("budget ledger", () => {
     expect(creditsFor("mystery-model", 1000, 1000)).toBeGreaterThan(creditsFor("claude-haiku-5-5", 1000, 1000) * 10);
   });
 
-  it("estimates papers conservatively: a typical six-source paper fits the 0.8 credit target", () => {
-    const est = (n: number) => estimatePaper(Array.from({ length: n }, () => ({ basis: "text" as const, chars: 5000 })));
-    expect(est(6)).toBeGreaterThan(0.3);
-    expect(est(6)).toBeLessThanOrEqual(0.8);
-    // ten full five-thousand-character windows run past the 0.8 target
-    expect(est(10)).toBeLessThanOrEqual(1.3);
-    expect(estimatePaper([{ basis: "memory", chars: 0 }])).toBeLessThan(est(1));
+  it("estimates both paper sizes inside the 0.8 credit target", () => {
+    const est = (n: number, window: number) => estimatePaper(Array.from({ length: n }, () => ({ basis: "text" as const, chars: 20000 })), window);
+    expect(est(6, 5000)).toBeGreaterThan(0.3);
+    expect(est(6, 5000)).toBeLessThanOrEqual(0.8);
+    // a full paper of eight reads shorter windows to stay inside the target
+    expect(est(8, 3500)).toBeLessThanOrEqual(0.8);
+    expect(est(8, 3500)).toBeGreaterThan(est(6, 5000));
+    expect(estimatePaper([{ basis: "memory", chars: 0 }])).toBeLessThan(est(1, 5000));
   });
 
   it("sums this month's entries from their keys and ignores other months", async () => {

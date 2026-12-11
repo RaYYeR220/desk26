@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, type Budget, type Origin, type Preview } from "../api.ts";
+import { api, ownerTokens, type Budget, type Origin, type Preview } from "../api.ts";
 import { navigate } from "../App.tsx";
 
 const ORIGINS: { value: Origin; label: string; file?: string }[] = [
@@ -55,7 +55,8 @@ export function Home() {
     setError(null);
     setBusy(true);
     try {
-      const { paperId } = await api.createPaper(title, preview.sources.filter((s) => picked.has(s.id)));
+      const { paperId, ownerToken } = await api.createPaper(title, preview.sources.filter((s) => picked.has(s.id)));
+      ownerTokens.save(paperId, ownerToken);
       navigate(`/p/${paperId}`);
     } catch (e) {
       setError((e as Error).message);
@@ -66,7 +67,7 @@ export function Home() {
   const toggle = (id: string) => {
     const next = new Set(picked);
     if (next.has(id)) next.delete(id);
-    else if (next.size < 10) next.add(id);
+    else if (next.size < 8) next.add(id);
     setPicked(next);
   };
 
@@ -78,6 +79,7 @@ export function Home() {
       </p>
       <fieldset>
         <legend>1. Bring your reading</legend>
+        <p className="muted">If you share your paper, others see titles and sites, not your links.</p>
         <label>
           Source:{" "}
           <select
@@ -116,7 +118,7 @@ export function Home() {
 
       {preview && (
         <fieldset>
-          <legend>2. Pick up to 10</legend>
+          <legend>2. Pick up to 8</legend>
           {preview.notes.map((n) => (
             <p key={n} className="muted">
               {n}

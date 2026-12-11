@@ -11,10 +11,12 @@ import { Limits } from "./limits.ts";
 import { classRow, classStats, markAnswer, resitPick, transcriptFrom } from "./marking.ts";
 import { EventLog, newPaper, publicPaper, setPaper } from "./paper.ts";
 import { EventBus, PaperStore } from "./papers.ts";
+import { siteOf } from "./share.ts";
 import { SittingStore } from "./sittings.ts";
 import { buildPreview, MAX_SOURCES, PreviewError } from "./sources/index.ts";
 import type { Candidate, Mark, Paper, PaperEvent, Sitting, Transcript } from "./types.ts";
-import { dayOf, errorText, randomId } from "./util.ts";
+import { windowFor } from "./sources/window.ts";
+import { dayOf, errorText, randomId, sha256 } from "./util.ts";
 
 export interface AppDeps {
   /** The store for this deploy context (production and drafts never share data). */
@@ -59,6 +61,8 @@ const SourceInputSchema = z
 const PaperBody = z.object({
   title: z.string().trim().max(120).optional(),
   sources: z.array(SourceInputSchema).min(1).max(MAX_SOURCES),
+  /** Seed only: the sources are public pages, so shared views may show full links. */
+  publicLinks: z.boolean().optional(),
 });
 
 const CLOSED = {
@@ -96,6 +100,16 @@ export function createApp(deps: AppDeps) {
     if (want.length < 24 || given.length !== want.length) return false;
     return timingSafeEqual(Buffer.from(given), Buffer.from(want));
   };
+
+  /** Whoever holds the token returned when the paper was set sees its full links. */
+  const isOwner = (req: Request, paper: Paper) => {
+    const token = req.headers.get("x-desk26-owner");
+    if (!token || !paper.ownerHash) return false;
+    const a = Buffer.from(sha256(token));
+    const b = Buffer.from(paper.ownerHash);
+    return a.length === b.length && timingSafeEqual(a, b);
+  };
+  const linksFor = (req: Request, paper: Paper) => paper.publicLinks === true || isOwner(req, paper);
 
   app.onError((err, c) => {
     console.error(err);
@@ -135,7 +149,11 @@ export function createApp(deps: AppDeps) {
       return c.json({ error: "daily", message: `The board sets ${limitsOf.papers} papers per person per day. Come back tomorrow, or sit someone else's.` }, 429);
     }
     const id = randomId();
-    const estimate = estimatePaper(parsed.data.sources.map((x) => ({ basis: x.basis, chars: x.text?.length ?? x.chars ?? 0 })));
+    const ownerToken = randomId();
+    const estimate = estimatePaper(
+      parsed.data.sources.map((x) => ({ basis: x.basis, chars: x.text?.length ?? x.chars ?? 0 })),
+      windowFor(parsed.data.sources.length),
+    );
     let release: () => Promise<void>;
     try {
       release = await s.budget.hold(id, estimate, "paper");
@@ -145,18 +163,20 @@ export function createApp(deps: AppDeps) {
     }
     const paper = newPaper({ id, title: parsed.data.title ?? "", sources: parsed.data.sources }, now());
     paper.estimateCredits = Math.round(estimate * 1e4) / 1e4;
+    paper.ownerHash = sha256(ownerToken);
+    if (seed && parsed.data.publicLinks) paper.publicLinks = true;
     await s.papers.create(paper);
     const log = new EventLog(id, s.papers, bus, now);
     await log.emit({ type: "paper.started", title: paper.title, sources: paper.sources.length, estimateCredits: paper.estimateCredits });
     deps.background(setPaper(paper, { board: deps.board, budget: s.budget, papers: s.papers, bus, read: deps.read, now, timeouts: deps.timeouts }, release, log));
-    return c.json({ paperId: id, estimateCredits: paper.estimateCredits }, 202);
+    return c.json({ paperId: id, ownerToken, estimateCredits: paper.estimateCredits }, 202);
   });
 
   app.get("/papers/:id", async (c) => {
     const { papers } = await services();
     const paper = await papers.get(c.req.param("id"));
     if (!paper) return c.json({ error: "not-found", message: "There's no paper here." }, 404);
-    return c.json(publicPaper(paper, now()));
+    return c.json(publicPaper(paper, now(), { links: linksFor(c.req.raw, paper) }));
   });
 
   app.get("/papers/:id/events", async (c) => {
@@ -233,7 +253,7 @@ export function createApp(deps: AppDeps) {
     paper.alias = parsed.data.alias;
     await papers.put(paper);
     await papers.setAlias(parsed.data.alias, paper.id);
-    return c.json(publicPaper(paper, now()));
+    return c.json(publicPaper(paper, now(), { links: true }));
   });
 
   app.get("/papers/:id/class", async (c) => {
@@ -255,11 +275,11 @@ export function createApp(deps: AppDeps) {
     }
     const sitting: Sitting = { id: randomId(), paperId: paper.id, name: (body.success && body.data.name) || "Anonymous", startedAt: now() };
     await s.sittings.create(sitting);
-    return c.json({ sittingId: sitting.id, paper: publicPaper(paper, now()) }, 201);
+    return c.json({ sittingId: sitting.id, paper: publicPaper(paper, now(), { links: linksFor(c.req.raw, paper) }) }, 201);
   });
 
   /** What a sitter learns about one marked question. */
-  const reveal = (paper: Paper, c: Candidate, m: Mark) => {
+  const reveal = (paper: Paper, c: Candidate, m: Mark, links: boolean) => {
     const src = paper.sources.find((s) => s.id === c.sourceId)!;
     return {
       questionId: c.id,
@@ -272,7 +292,8 @@ export function createApp(deps: AppDeps) {
       quote: c.check === "memory" || !c.quote ? null : c.quote,
       check: c.check,
       sourceTitle: src.title,
-      url: src.url,
+      site: siteOf(src.url),
+      url: links ? src.url : undefined,
       blindAnswer: c.blindAnswer ?? null,
     };
   };
@@ -292,8 +313,8 @@ export function createApp(deps: AppDeps) {
     const marks = await s.sittings.marks(sitting.id);
     return c.json({
       sitting,
-      paper: publicPaper(paper, now()),
-      marks: marks.map((m) => reveal(paper, paper.candidates.find((x) => x.id === m.questionId)!, m)),
+      paper: publicPaper(paper, now(), { links: linksFor(c.req.raw, paper) }),
+      marks: marks.map((m) => reveal(paper, paper.candidates.find((x) => x.id === m.questionId)!, m, linksFor(c.req.raw, paper))),
       transcriptId: await s.sittings.finishedAs(sitting.id),
     });
   });
@@ -309,8 +330,9 @@ export function createApp(deps: AppDeps) {
     const cand = paper.questionIds.includes(parsed.data.questionId) ? paper.candidates.find((x) => x.id === parsed.data.questionId) : undefined;
     if (!cand) return c.json({ error: "not-found", message: "That question isn't on this paper." }, 404);
     if (await s.sittings.finishedAs(sitting.id)) return c.json({ error: "finished", message: "This sitting is over; pens are down." }, 409);
+    const links = linksFor(c.req.raw, paper);
     const existing = await s.sittings.getMark(sitting.id, cand.id);
-    if (existing) return c.json(reveal(paper, cand, existing));
+    if (existing) return c.json(reveal(paper, cand, existing, links));
 
     const dontRemember = parsed.data.dontRemember === true || parsed.data.answer === "dont_remember";
     const answer = dontRemember ? null : (parsed.data.answer ?? "");
@@ -331,7 +353,7 @@ export function createApp(deps: AppDeps) {
       if (r.usage) await s.budget.record(r.usage, "mark", sitting.id);
       await s.sittings.saveMark(sitting.id, r.mark);
       const saved = (await s.sittings.getMark(sitting.id, cand.id)) ?? r.mark;
-      return c.json(reveal(paper, cand, saved));
+      return c.json(reveal(paper, cand, saved, links));
     } catch (e) {
       return c.json({ error: "marking-failed", message: "The marker didn't answer in time. Your answer wasn't marked; try again.", detail: errorText(e) }, 502);
     } finally {
@@ -380,7 +402,7 @@ export function createApp(deps: AppDeps) {
     return c.json({
       day,
       question: { id: pick.questionId, question: pick.question, kind: pick.kind, sourceTitle: pick.sourceTitle },
-      result: done ? reveal(ctx.paper, cand, done.mark) : null,
+      result: done ? reveal(ctx.paper, cand, done.mark, linksFor(c.req.raw, ctx.paper)) : null,
     });
   });
 
@@ -394,7 +416,7 @@ export function createApp(deps: AppDeps) {
     if (!pick) return c.json({ error: "none", message: "Nothing faded. Nothing to resit." }, 409);
     const cand = ctx.paper.candidates.find((x) => x.id === pick.questionId)!;
     const done = await ctx.s.sittings.getResit(ctx.sitting.id, day);
-    if (done) return c.json(reveal(ctx.paper, cand, done.mark));
+    if (done) return c.json(reveal(ctx.paper, cand, done.mark, linksFor(c.req.raw, ctx.paper)));
     const answer = parsed.data.dontRemember || parsed.data.answer === "dont_remember" ? null : (parsed.data.answer ?? "");
     let release: (() => Promise<void>) | null = null;
     if (answer && answer.trim()) {
@@ -410,7 +432,7 @@ export function createApp(deps: AppDeps) {
       const r = await markAnswer(deps.board, cand, answer, { now, timeoutMs: markTimeout });
       if (r.usage) await ctx.s.budget.record(r.usage, "resit", ctx.sitting.id);
       await ctx.s.sittings.saveResit(ctx.sitting.id, { day, questionId: cand.id, mark: r.mark });
-      return c.json(reveal(ctx.paper, cand, r.mark));
+      return c.json(reveal(ctx.paper, cand, r.mark, linksFor(c.req.raw, ctx.paper)));
     } catch (e) {
       return c.json({ error: "marking-failed", message: "The marker didn't answer in time; try again.", detail: errorText(e) }, 502);
     } finally {

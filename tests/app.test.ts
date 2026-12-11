@@ -123,6 +123,55 @@ describe("api", () => {
     expect(await kv.list("ledger/")).toHaveLength(21);
   });
 
+  it("shows full links only to the paper's owner; everyone else sees titles and sites", async () => {
+    const { call, settle } = setup({
+      read: async (url) => (url.includes("dead") ? { ok: false, reason: "page not found (404)" } : { ok: true, title: "A readable essay", text: NOTE("linked") }),
+    });
+    const created = await call("POST", "/papers", {
+      sources: [
+        ...notes(2),
+        { origin: "links", basis: "url", title: "docs.example.com/private/plan-q3", url: "https://docs.example.com/private/plan-q3" },
+        { origin: "links", basis: "url", title: "intranet.example.org/dead/secret-path", url: "https://intranet.example.org/dead/secret-path" },
+      ],
+    });
+    const { paperId, ownerToken } = created.json;
+    expect(ownerToken).toMatch(/^[\w-]{22}$/);
+    await settle();
+
+    const shared = await call("GET", `/papers/${paperId}`);
+    expect(shared.text).not.toMatch(/private\/plan-q3|secret-path|https:\/\//);
+    expect(shared.json.sources[2]).toMatchObject({ title: "A readable essay", site: "docs.example.com" });
+    expect(shared.json.sources[3]).toMatchObject({ title: "intranet.example.org", site: "intranet.example.org", status: "unreadable" });
+    expect((await call("GET", `/papers/${paperId}`, undefined, { "x-desk26-owner": "not-the-token-at-all-xx" })).text).not.toContain("https://");
+
+    const owned = await call("GET", `/papers/${paperId}`, undefined, { "x-desk26-owner": ownerToken });
+    expect(owned.json.sources[2].url).toBe("https://docs.example.com/private/plan-q3");
+    expect(owned.json.linksShown).toBe(true);
+
+    const sse = await call("GET", `/papers/${paperId}/events`);
+    expect(sse.text).not.toMatch(/secret-path|private\/plan/);
+
+    const sat = (await call("POST", `/papers/${paperId}/sittings`, {})).json;
+    const q = sat.paper.questions.find((x: { sourceId: string }) => x.sourceId === "s3");
+    const mark = await call("POST", `/sittings/${sat.sittingId}/answers`, { questionId: q.id, answer: "dont_remember" });
+    expect(mark.json).toMatchObject({ site: "docs.example.com" });
+    expect(mark.json.url).toBeUndefined();
+    const t = await call("POST", `/sittings/${sat.sittingId}/finish`, {});
+    expect(t.text).not.toContain("https://");
+  });
+
+  it("lets only the seed mark a paper's sources as public pages", async () => {
+    const { call, settle } = setup();
+    const link = { origin: "links", basis: "url", title: "netlify.com/blog/x", url: "https://www.netlify.com/blog/x/" };
+    const visitor = (await call("POST", "/papers", { publicLinks: true, sources: [...notes(2), link] })).json;
+    const seeded = (await call("POST", "/papers", { publicLinks: true, sources: [...notes(2), link] }, { "x-desk26-seed": SEED })).json;
+    await settle();
+    const shared = (await call("GET", `/papers/${visitor.paperId}`)).json.sources[2];
+    expect(shared.site).toBe("netlify.com");
+    expect(shared.url).toBeUndefined();
+    expect((await call("GET", `/papers/${seeded.paperId}`)).json.sources[2].url).toBe("https://www.netlify.com/blog/x/");
+  });
+
   it("refuses links it must not fetch before spending anything", async () => {
     const { call } = setup();
     const r = await call("POST", "/papers", { sources: [{ origin: "links", basis: "url", title: "metadata", url: "http://169.254.169.254/latest/meta-data/" }] });

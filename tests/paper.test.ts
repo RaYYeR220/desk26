@@ -110,13 +110,39 @@ describe("setting a paper", () => {
       text("Notes"),
     ];
     const { done, seen } = await run(sources, { ...honestAndDoctored, judge: () => 0.1 }, read);
-    expect(seen.find((e) => e.type === "source.unreadable")).toMatchObject({ reason: "paywall: only the opening is free", url: "https://news.example.com/paywalled" });
+    // events are public: an unread link shows only its site, never its path
+    expect(seen.find((e) => e.type === "source.unreadable")).toMatchObject({ reason: "paywall: only the opening is free", site: "news.example.com", title: "news.example.com" });
+    expect(JSON.stringify(seen)).not.toContain("paywalled");
     const first = seen.find((e) => e.type === "source.read" && e.sourceId === "s1");
     expect(first).toMatchObject({ title: "Cache misses", chars: ARTICLE.length });
     const longSrc = done.sources.find((s) => s.url?.includes("long"))!;
     expect(longSrc.chars).toBe(long.length);
     expect(longSrc.text!.length).toBeLessThanOrEqual(5000);
     expect(done.stats).toMatchObject({ read: 3, unreadable: 1 });
+  });
+
+  it("rejects two-part questions before checking them, with an honest event", async () => {
+    const script: Script = {
+      draft: (input) => [
+        { question: `In ${input.title}, how many keys was one page stored under?`, answerKey: "1,400", quote: "the same page was stored under 1,400 different keys.", kind: "recall" },
+        { question: `In ${input.title}, what was the hit rate, and how fast did it climb?`, answerKey: "83 percent within a week", quote: "Within a week the hit rate climbed from 61 to 83 percent", kind: "recall" },
+      ],
+      judge: () => 0.1,
+    };
+    const { done, seen, board } = await run([text("A"), text("B"), text("C")], script);
+    expect(done.stats).toMatchObject({ drafted: 6, rejectedShape: 3, accepted: 3 });
+    expect(seen.filter((e) => e.type === "question.rejectedShape")).toHaveLength(3);
+    expect(seen.find((e) => e.type === "question.rejectedShape")).toMatchObject({ reason: expect.stringMatching(/two questions/) });
+    // rejected drafts never reach the examiner
+    expect(board.calls.blind).toBe(3);
+  });
+
+  it("reads a shorter window of each source when a paper has more than six", async () => {
+    const long = Array.from({ length: 400 }, (_, i) => `Sentence ${i} makes one more specific point about caching.`).join(" ");
+    const seven = Array.from({ length: 7 }, (_, i) => text(`S${i}`, long));
+    const six = seven.slice(0, 6);
+    expect(Math.max(...newPaper({ id: "x", title: "t", sources: six }, 0).sources.map((s) => s.text!.length))).toBeGreaterThan(4000);
+    expect(Math.max(...newPaper({ id: "y", title: "t", sources: seven }, 0).sources.map((s) => s.text!.length))).toBeLessThanOrEqual(3500);
   });
 
   it("turns a writer failure into an honest event and carries on", async () => {

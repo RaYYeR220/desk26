@@ -40,12 +40,12 @@ describe("defaultSelection", () => {
 });
 
 describe("buildPreview", () => {
-  it("links: one url source per link, first ten selected", () => {
+  it("links: one url source per link, first eight selected", () => {
     const text = Array.from({ length: 12 }, (_, i) => `https://example.com/post-${i}`).join("\n");
     const p = buildPreview("links", text);
     expect(p.sources).toHaveLength(12);
     expect(p.sources[0]).toMatchObject({ basis: "url", url: "https://example.com/post-0", title: "example.com/post-0" });
-    expect(p.selected).toHaveLength(10);
+    expect(p.selected).toHaveLength(8);
     expect(p.notes.join(" ")).toMatch(/12 links/);
   });
 

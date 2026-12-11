@@ -4,21 +4,12 @@
 //
 // Reads Blobs with the Netlify CLI's login token; nothing is written.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { BlobsKV } from "../server/kv.ts";
 import type { LedgerEntry } from "../server/budget.ts";
+import { openStore } from "./blobs.ts";
 
-const SITE_ID = "f8d57b99-2575-4f69-8df1-29e1fc2e8a2a";
 const [name = "desk26-draft", month = new Date().toISOString().slice(0, 7)] = process.argv.slice(2);
 
-function cliToken(): string {
-  const dir = process.env.APPDATA ? join(process.env.APPDATA, "netlify", "Config") : join(process.env.HOME ?? "", ".config", "netlify");
-  const cfg = JSON.parse(readFileSync(join(dir, "config.json"), "utf8"));
-  return cfg.users[cfg.userId].auth.token;
-}
-
-const kv = await BlobsKV.open(name, { siteID: SITE_ID, token: cliToken() });
+const kv = await openStore(name);
 const keys = await kv.list(`ledger/${month}/`);
 const rows = (await Promise.all(keys.map((k) => kv.get<LedgerEntry>(k)))).filter((r): r is LedgerEntry => r !== null);
 const by = new Map<string, { calls: number; inTok: number; outTok: number; credits: number }>();
