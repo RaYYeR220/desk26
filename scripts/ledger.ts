@@ -5,13 +5,14 @@
 // Reads Blobs with the Netlify CLI's login token; nothing is written.
 
 import type { LedgerEntry } from "../server/budget.ts";
+import { mapLimit } from "../server/util.ts";
 import { openStore } from "./blobs.ts";
 
 const [name = "desk26-draft", month = new Date().toISOString().slice(0, 7)] = process.argv.slice(2);
 
 const kv = await openStore(name);
 const keys = await kv.list(`ledger/${month}/`);
-const rows = (await Promise.all(keys.map((k) => kv.get<LedgerEntry>(k)))).filter((r): r is LedgerEntry => r !== null);
+const rows = (await mapLimit(keys, 8, (k) => kv.get<LedgerEntry>(k))).filter((r): r is LedgerEntry => r !== null);
 const by = new Map<string, { calls: number; inTok: number; outTok: number; credits: number }>();
 for (const r of rows) {
   const k = `${r.purpose.padEnd(6)} ${r.model}`;
