@@ -1,0 +1,327 @@
+/* first screen: claim, CTAs, the twelve months and the proof line, balanced as one group */
+.hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  --bandH: clamp(296px, 34vh, 470px);
+}
+.hero-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(24px, 4.4vh, 120px) 0 clamp(18px, 2.6vh, 80px);
+}
+.head {
+  text-align: center;
+}
+.head h1 {
+  font-size: clamp(46px, min(6.1vw, 9.4vh), 124px);
+  max-width: 13em;
+  margin: 0 auto;
+}
+.head h1 span {
+  color: var(--ink-4);
+  color: rgb(248 234 239 / 0.42);
+}
+.sub {
+  font-size: clamp(16px, 0.42vw + 10.5px, 20px);
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 40em;
+  margin: clamp(16px, 2.2vh, 28px) auto 0;
+}
+.ctas {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: clamp(22px, 3vh, 36px);
+}
+.ctas.left {
+  justify-content: flex-start;
+}
+.object {
+  margin-top: clamp(28px, 4.8vh, 64px);
+}
+.proof {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+.proof code,
+.how code,
+.exam code {
+  font: 400 0.92em var(--mono);
+  color: var(--ink-2);
+}
+.proof b {
+  font: 500 12px var(--mono);
+  color: var(--ink);
+}
+.sit-err {
+  margin-top: 12px;
+}
+
+/* how it's set */
+.how {
+  padding-top: clamp(72px, 10vh, 120px);
+  border-top: 1px solid var(--line);
+}
+.how .h2 {
+  margin-top: 12px;
+  max-width: 17em;
+}
+.steps ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 48px;
+  border-top: 1px solid var(--line);
+}
+.steps li {
+  padding: 28px 32px 0 0;
+}
+.steps li + li {
+  padding-left: 32px;
+  border-left: 1px solid var(--line);
+}
+.steps h3 {
+  margin-top: 22px;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.steps p {
+  margin-top: 10px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 30em;
+}
+.steps .fig b {
+  font-size: 56px;
+}
+.example {
+  margin-top: 48px;
+}
+.example figure {
+  padding: 22px 26px 22px;
+}
+.example figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.ex-q {
+  margin-top: 16px;
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  max-width: 44em;
+}
+.ex-q s {
+  text-decoration-color: var(--amber);
+  text-decoration-thickness: 1.5px;
+  color: var(--ink-2);
+}
+.ex-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-top: 18px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.ex-cols .mono {
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+.ex-cols blockquote {
+  color: var(--ink);
+  border-left: 1.5px solid var(--amber-line);
+  padding-left: 14px;
+}
+.ex-v {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--amber);
+}
+
+/* the judges' paper */
+.exam {
+  margin-top: clamp(80px, 11vh, 140px);
+  padding-top: clamp(56px, 8vh, 96px);
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: start;
+}
+.exam .h2 {
+  margin-top: 12px;
+}
+.exam .lede {
+  margin-top: 16px;
+  max-width: 34em;
+}
+.exam .ctas {
+  margin-top: 28px;
+}
+.classp {
+  padding: 18px 22px 22px;
+}
+.classp-h {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--ink-3);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.classp-h .mono {
+  font-size: 11px;
+}
+.classp-body {
+  margin-top: 18px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.classp-body .sk {
+  display: block;
+}
+.hardest {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.hardest .mono {
+  font-size: 11.5px;
+}
+.hq-text {
+  margin-top: 6px;
+  font-size: 16.5px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* bring your own */
+.bring {
+  margin-top: clamp(80px, 11vh, 140px);
+}
+.bring-in {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 36px 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  gap: 32px;
+  align-items: center;
+  background: var(--card);
+}
+.bring .lede {
+  margin-top: 10px;
+  font-size: 15.5px;
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pills li {
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 1100px) {
+  .exam {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .bring-in {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    justify-items: start;
+  }
+}
+@media (max-width: 860px) {
+  .steps ol {
+    grid-template-columns: 1fr;
+  }
+  .steps li,
+  .steps li + li {
+    padding: 24px 0 26px;
+    border-left: 0;
+  }
+  .steps li + li {
+    border-top: 1px solid var(--line);
+  }
+  .ex-cols {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    min-height: auto;
+  }
+  .hero-body {
+    padding: 28px 0 8px;
+  }
+  .head h1 {
+    font-size: 50px;
+    line-height: 1;
+  }
+  .sub {
+    font-size: 15.5px;
+  }
+  .ctas {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ctas.left {
+    align-items: stretch;
+  }
+  .ctas .btn {
+    height: 48px;
+  }
+  .object {
+    margin-top: 30px;
+  }
+  .proof {
+    text-align: left;
+    margin-top: 14px;
+  }
+  .example figure {
+    padding: 18px;
+  }
+  .ex-q {
+    font-size: 19px;
+  }
+  .steps .fig b {
+    font-size: 44px;
+  }
+  .bring-in {
+    padding: 24px 20px;
+  }
+  .bring-in .btn {
+    width: 100%;
+  }
+}

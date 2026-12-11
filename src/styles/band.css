@@ -1,0 +1,561 @@
+/* the twelve months: the landing's one object */
+.band {
+  display: flex;
+  gap: 8px;
+  height: var(--bandH, 340px);
+  perspective: 1600px;
+}
+.mcard {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+  padding: 13px 11px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    flex 0.7s var(--ease),
+    background 0.5s,
+    border-color 0.5s;
+}
+.mcard::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.7s var(--ease);
+}
+.mcard.cur::before {
+  transform: scaleX(1);
+}
+.mcard:hover:not(.open) {
+  border-color: var(--line-2);
+}
+.mcard.open {
+  flex: 0 0 var(--wo, 420px);
+  background: var(--card-2);
+  border-color: var(--amber-line);
+  cursor: default;
+}
+.mcard.turned {
+  animation: turn 0.9s var(--ease);
+}
+@keyframes turn {
+  0% {
+    transform: rotateY(0);
+  }
+  42% {
+    transform: rotateY(8deg);
+  }
+  100% {
+    transform: rotateY(0);
+  }
+}
+
+.mcard .top {
+  font: inherit;
+  margin: 0;
+  display: flex;
+}
+.toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  margin: -2px -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  white-space: nowrap;
+  text-align: left;
+}
+.mcard.open .toggle {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 7px;
+}
+.mo {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  transition: color 0.4s;
+}
+.dy {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.mcard.cur .mo {
+  color: var(--amber-l);
+}
+
+.marks {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 12px;
+  margin-top: 8px;
+  transition: opacity 0.5s;
+}
+.marks .g {
+  animation: mk 0.5s var(--ease) both;
+}
+@keyframes mk {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+.mcard.open .marks {
+  opacity: 0;
+}
+
+.fc {
+  position: relative;
+  flex: 1;
+  margin-top: 10px;
+  min-height: 0;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.face.spine {
+  justify-content: flex-end;
+  align-items: flex-start;
+  transition: opacity 0.35s var(--ease);
+}
+.vt {
+  writing-mode: vertical-rl;
+  text-orientation: sideways;
+  transform: rotate(180deg);
+  font-size: 13px;
+  line-height: 1.24;
+  color: var(--ink-2);
+  max-height: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  transition: color 0.5s;
+}
+.mcard.b .vt {
+  font-weight: 500;
+}
+.mcard.cur .vt {
+  color: var(--ink);
+}
+.mcard.open .face.spine {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.face.front,
+.face.back {
+  opacity: 0;
+  pointer-events: none;
+}
+.mcard.open .face.front {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.45s var(--ease) 0.28s;
+}
+.mcard.open.turned .face.front {
+  opacity: 0;
+  transform: translateX(-14px);
+  pointer-events: none;
+  transition:
+    opacity 0.35s var(--ease),
+    transform 0.5s var(--ease);
+}
+.face.back {
+  transform: translateX(14px);
+}
+.mcard.turned .face.back {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity 0.45s var(--ease) 0.3s,
+    transform 0.6s var(--ease) 0.3s;
+}
+.front-in,
+.back-in {
+  width: calc(var(--wo, 420px) - 26px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.mcard.pinned .back-in {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+  padding-right: 4px;
+}
+
+/* front: the piece itself */
+.kd {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tl {
+  margin-top: 9px;
+  font-size: 22px;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.sm {
+  margin-top: 11px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.go-read {
+  align-self: flex-start;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--amber-l);
+}
+.go-read:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mc-on {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.mc-on i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber);
+  flex: none;
+}
+.mc-on.off i {
+  background: transparent;
+  border: 1px solid var(--ink-3);
+}
+
+/* back: what the board did with it */
+.bh {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+.hrows {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-top: 11px;
+}
+.hrow {
+  position: relative;
+  transition:
+    opacity 0.4s var(--ease),
+    transform 0.5s var(--ease);
+}
+.hrow.ph0 {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.hcompact {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.hrow.compact > :not(.hcompact) {
+  display: none;
+}
+.hrow.compact .hcompact {
+  display: flex;
+}
+.hk {
+  font-size: 10.5px;
+  color: var(--amber-l);
+  opacity: 0.85;
+}
+.hq {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.32;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+.hq span {
+  background: linear-gradient(var(--amber), var(--amber)) no-repeat 0 58% / 0% 1.5px;
+  transition:
+    background-size 0.9s cubic-bezier(0.5, 0, 0.2, 1),
+    color 0.6s;
+}
+.hrow.struck.ph3 .hq span,
+.hrow.struck.ph4 .hq span,
+.hrow.struck.final .hq span {
+  background-size: 100% 1.5px;
+  color: var(--ink-2);
+}
+.hswap {
+  display: grid;
+}
+.hswap > * {
+  margin-top: 7px;
+}
+.hb,
+.hquote {
+  font-size: 13px;
+  line-height: 1.42;
+  color: var(--ink-2);
+}
+.hb em,
+.hquote em {
+  display: block;
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--ink-3);
+  margin-bottom: 2px;
+}
+.hrow.ph0 .hb,
+.hrow.ph1 .hb {
+  visibility: hidden;
+}
+.hquote {
+  color: var(--ink);
+  border-left: 1.5px solid var(--amber-line);
+  padding-left: 10px;
+  animation: qin 0.6s var(--ease) both;
+}
+@keyframes qin {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.hv {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--ink-3);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.hrow.ph3 .hv,
+.hrow.ph4 .hv,
+.hrow.final .hv {
+  opacity: 1;
+}
+.hrow.kept .hv {
+  color: var(--amber-l);
+}
+.hrow.struck .hv {
+  color: var(--amber);
+}
+.probe {
+  display: block;
+  height: 1px;
+  margin-top: 6px;
+  background: linear-gradient(90deg, transparent, var(--amber-l), transparent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  opacity: 0;
+}
+.hrow.kept.ph2 .probe {
+  opacity: 0.7;
+  transform: scaleX(1);
+  transition:
+    transform 0.75s var(--ease),
+    opacity 0.2s;
+}
+.hrow.kept.ph3 .probe,
+.hrow.kept.ph4 .probe,
+.hrow.final .probe {
+  display: none;
+}
+.hsit {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13.5px;
+  color: var(--amber-l);
+  text-align: left;
+  align-self: flex-start;
+}
+.hsit:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.back-in > .hsit {
+  margin-top: 12px;
+}
+.dn {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.hrows + .dn {
+  margin-top: auto;
+}
+.dn.in {
+  opacity: 1;
+}
+.dn p + p {
+  margin-top: 3px;
+}
+.mcard.pinned .dn {
+  margin-top: 14px;
+}
+
+/* phones: a row you swipe through, one card at a time */
+.band-m .pips {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 10px;
+}
+.band-m .pips button {
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: 400 11px var(--mono);
+  color: var(--ink-3);
+}
+.band-m .pips button.src {
+  color: var(--ink);
+}
+.band-m .pips button.cur {
+  color: var(--ground);
+  background: var(--amber);
+}
+.strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--pad);
+  margin: 0 calc(-1 * var(--pad));
+  padding: 0 var(--pad) 6px;
+  scrollbar-width: none;
+}
+.strip::-webkit-scrollbar {
+  display: none;
+}
+.band-m .mcard {
+  flex: 0 0 84%;
+  height: auto;
+  min-height: 400px;
+  scroll-snap-align: start;
+  cursor: default;
+  background: var(--card-2);
+}
+.band-m .mcard.is-src {
+  border-color: var(--amber-line);
+}
+.band-m .mcard.is-src::before {
+  transform: scaleX(1);
+}
+.band-m .front-in,
+.band-m .back-in {
+  width: auto;
+  height: auto;
+  flex: 1;
+  margin-top: 10px;
+}
+.band-m .hrow {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.band-m .seen .hrow {
+  opacity: 1;
+  transform: none;
+}
+.band-m .seen .hrow:nth-child(2) {
+  transition-delay: 0.35s;
+}
+.band-m .hrow.struck .hq span {
+  background-size: 0% 1.5px;
+}
+.band-m .seen .hrow.struck .hq span {
+  background-size: 100% 1.5px;
+  transition-delay: 0.6s;
+}
+.band-m .dn {
+  opacity: 1;
+  margin-top: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mcard.turned {
+    animation: none;
+  }
+  .band-m .hrow {
+    opacity: 1;
+    transform: none;
+  }
+  .band-m .hrow.struck .hq span {
+    background-size: 100% 1.5px;
+  }
+}
+
+.cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  margin: 0 2px 12px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.cap .now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.cap .now i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+.band-m .top {
+  align-items: baseline;
+  gap: 7px;
+}
