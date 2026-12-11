@@ -1,0 +1,528 @@
+{
+  "at": "2026-12-11T12:01:28.435Z",
+  "marker": "choice-v1",
+  "base": "6b1be5e6e08298d78bd88052--desk26.netlify.app",
+  "paper": "netlify-2026",
+  "summary": {
+    "core": {
+      "n": 24,
+      "correct": 13
+    },
+    "all": {
+      "n": 28,
+      "correct": 17
+    },
+    "confusion": {
+      "kept": {
+        "kept": 6,
+        "partly": 2,
+        "faded": 1,
+        "error": 0
+      },
+      "partly": {
+        "kept": 1,
+        "partly": 9,
+        "faded": 0,
+        "error": 0
+      },
+      "faded": {
+        "kept": 0,
+        "partly": 7,
+        "faded": 2,
+        "error": 0
+      }
+    },
+    "wrongSpecificPassed": [
+      "q3-faded",
+      "q6-faded",
+      "q1-faded",
+      "q7-faded",
+      "q8-faded",
+      "q11-faded",
+      "q12-faded"
+    ],
+    "credits": 0.1722
+  },
+  "results": [
+    {
+      "id": "q3-kept",
+      "questionId": "q3",
+      "group": "core",
+      "expected": "kept",
+      "answer": "About 70 percent of the way in, after the fast start.",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.9,
+        "partly": 0.08,
+        "faded": 0.02
+      },
+      "confidence": 0.85,
+      "marker": "choice-v1",
+      "credits": 0.005778
+    },
+    {
+      "id": "q3-partly",
+      "questionId": "q3",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Late in the project, once the quick early progress runs out.",
+      "got": "partly",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.53,
+        "partly": 0.45,
+        "faded": 0.02
+      },
+      "confidence": 0.3,
+      "marker": "choice-v1",
+      "credits": 0.0057599999999999995
+    },
+    {
+      "id": "q3-faded",
+      "questionId": "q3",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Around the 90% mark.",
+      "got": "partly",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.55,
+        "partly": 0.44,
+        "faded": 0.01
+      },
+      "confidence": 0.33,
+      "marker": "choice-v1",
+      "credits": 0.005652000000000001
+    },
+    {
+      "id": "q6-kept",
+      "questionId": "q6",
+      "group": "core",
+      "expected": "kept",
+      "answer": "It simply does not have the credentials for production; its migrations only run on the preview database branch.",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.94,
+        "partly": 0.04,
+        "faded": 0.02
+      },
+      "confidence": 0.91,
+      "marker": "choice-v1",
+      "credits": 0.0063360000000000005
+    },
+    {
+      "id": "q6-partly",
+      "questionId": "q6",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Because the agent works on a separate copy of the data instead of production.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.23,
+        "partly": 0.73,
+        "faded": 0.04
+      },
+      "confidence": 0.6,
+      "marker": "choice-v1",
+      "credits": 0.006246000000000001
+    },
+    {
+      "id": "q6-faded",
+      "questionId": "q6",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Because a human has to approve every production change in the dashboard first.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.27,
+        "partly": 0.56,
+        "faded": 0.17
+      },
+      "confidence": 0.34,
+      "marker": "choice-v1",
+      "credits": 0.006228
+    },
+    {
+      "id": "q1-kept",
+      "questionId": "q1",
+      "group": "core",
+      "expected": "kept",
+      "answer": "Through OpenRouter and OpenCode.",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.84,
+        "partly": 0.08,
+        "faded": 0.08
+      },
+      "confidence": 0.76,
+      "marker": "choice-v1",
+      "credits": 0.005832
+    },
+    {
+      "id": "q1-partly",
+      "questionId": "q1",
+      "group": "core",
+      "expected": "partly",
+      "answer": "OpenRouter, and one other partner I cannot recall.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.11,
+        "partly": 0.87,
+        "faded": 0.02
+      },
+      "confidence": 0.8,
+      "marker": "choice-v1",
+      "credits": 0.005904
+    },
+    {
+      "id": "q1-faded",
+      "questionId": "q1",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Hugging Face and Together AI.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.29,
+        "partly": 0.61,
+        "faded": 0.1
+      },
+      "confidence": 0.42,
+      "marker": "choice-v1",
+      "credits": 0.005849999999999999
+    },
+    {
+      "id": "q7-kept",
+      "questionId": "q7",
+      "group": "core",
+      "expected": "kept",
+      "answer": "gpt-6-luna",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.92,
+        "partly": 0.03,
+        "faded": 0.05
+      },
+      "confidence": 0.88,
+      "marker": "choice-v1",
+      "credits": 0.0055980000000000005
+    },
+    {
+      "id": "q7-partly",
+      "questionId": "q7",
+      "group": "core",
+      "expected": "partly",
+      "answer": "One of OpenAI's GPT models, not sure which one.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.33,
+        "partly": 0.63,
+        "faded": 0.04
+      },
+      "confidence": 0.45,
+      "marker": "choice-v1",
+      "credits": 0.005706000000000001
+    },
+    {
+      "id": "q7-faded",
+      "questionId": "q7",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Claude, I think.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.22,
+        "partly": 0.62,
+        "faded": 0.16
+      },
+      "confidence": 0.43,
+      "marker": "choice-v1",
+      "credits": 0.005562
+    },
+    {
+      "id": "q8-kept",
+      "questionId": "q8",
+      "group": "core",
+      "expected": "kept",
+      "answer": "Because a choice answer is always one of the options you declared, so there is nothing to parse.",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.7,
+        "partly": 0.23,
+        "faded": 0.07
+      },
+      "confidence": 0.55,
+      "marker": "choice-v1",
+      "credits": 0.006426
+    },
+    {
+      "id": "q8-partly",
+      "questionId": "q8",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Because the answer comes back structured instead of as free text.",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.75,
+        "partly": 0.18,
+        "faded": 0.07
+      },
+      "confidence": 0.63,
+      "marker": "choice-v1",
+      "credits": 0.006282
+    },
+    {
+      "id": "q8-faded",
+      "questionId": "q8",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Because the Function caches the model's last answer and reuses it.",
+      "got": "partly",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0.1,
+        "partly": 0.42,
+        "faded": 0.48
+      },
+      "confidence": 0.22,
+      "marker": "choice-v1",
+      "credits": 0.006318
+    },
+    {
+      "id": "q10-kept",
+      "questionId": "q10",
+      "group": "core",
+      "expected": "kept",
+      "answer": "It is one long-lived Node process that handles many requests at once; while one waits on the database, the event loop serves the others.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0.33,
+        "partly": 0.08,
+        "faded": 0.59
+      },
+      "confidence": 0.38,
+      "marker": "choice-v1",
+      "credits": 0.007164000000000001
+    },
+    {
+      "id": "q10-partly",
+      "questionId": "q10",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Because the server stays warm, so there are no cold starts.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.13,
+        "partly": 0.66,
+        "faded": 0.21
+      },
+      "confidence": 0.49,
+      "marker": "choice-v1",
+      "credits": 0.006894000000000001
+    },
+    {
+      "id": "q10-faded",
+      "questionId": "q10",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Because Netlify starts a fresh instance for every request in under a millisecond.",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0.08,
+        "partly": 0.4,
+        "faded": 0.52
+      },
+      "confidence": 0.28,
+      "marker": "choice-v1",
+      "credits": 0.006948
+    },
+    {
+      "id": "q11-kept",
+      "questionId": "q11",
+      "group": "core",
+      "expected": "kept",
+      "answer": "AI app builders get you a first version but not much further, and developer platforms leave out people who do not write code.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.3,
+        "partly": 0.68,
+        "faded": 0.02
+      },
+      "confidence": 0.52,
+      "marker": "choice-v1",
+      "credits": 0.006552
+    },
+    {
+      "id": "q11-partly",
+      "questionId": "q11",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Tools are either for developers or for everyone else, and neither side gets the whole job done.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.41,
+        "partly": 0.55,
+        "faded": 0.04
+      },
+      "confidence": 0.33,
+      "marker": "choice-v1",
+      "credits": 0.006444
+    },
+    {
+      "id": "q11-faded",
+      "questionId": "q11",
+      "group": "core",
+      "expected": "faded",
+      "answer": "The gap between how fast sites load and how much hosting costs.",
+      "got": "partly",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0.16,
+        "partly": 0.4,
+        "faded": 0.44
+      },
+      "confidence": 0.16,
+      "marker": "choice-v1",
+      "credits": 0.0063360000000000005
+    },
+    {
+      "id": "q12-kept",
+      "questionId": "q12",
+      "group": "core",
+      "expected": "kept",
+      "answer": "More than 10,000.",
+      "got": "partly",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.56,
+        "partly": 0.43,
+        "faded": 0.01
+      },
+      "confidence": 0.34,
+      "marker": "choice-v1",
+      "credits": 0.0057599999999999995
+    },
+    {
+      "id": "q12-partly",
+      "questionId": "q12",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Thousands of them.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.26,
+        "partly": 0.72,
+        "faded": 0.02
+      },
+      "confidence": 0.58,
+      "marker": "choice-v1",
+      "credits": 0.005706000000000001
+    },
+    {
+      "id": "q12-faded",
+      "questionId": "q12",
+      "group": "core",
+      "expected": "faded",
+      "answer": "About 500 servers.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.18,
+        "partly": 0.79,
+        "faded": 0.03
+      },
+      "confidence": 0.69,
+      "marker": "choice-v1",
+      "credits": 0.005724
+    },
+    {
+      "id": "edge-no-idea",
+      "questionId": "q12",
+      "group": "edge",
+      "expected": "faded",
+      "answer": "no idea",
+      "note": "empty-ish answer",
+      "got": "faded",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0.23,
+        "partly": 0.08,
+        "faded": 0.69
+      },
+      "confidence": 0.53,
+      "marker": "choice-v1",
+      "credits": 0.005688
+    },
+    {
+      "id": "edge-rambling-right",
+      "questionId": "q3",
+      "group": "edge",
+      "expected": "kept",
+      "answer": "I remember the piece talking about how quickly you get a live URL and a working UI from a prompt, which feels great, but then once you need a real backend and data things slow right down, and it put that wall at around the 70% mark, after which momentum stalls.",
+      "note": "long rambling answer that contains the right specific",
+      "got": "kept",
+      "choice": "kept",
+      "probabilities": {
+        "kept": 0.76,
+        "partly": 0.12,
+        "faded": 0.12
+      },
+      "confidence": 0.64,
+      "marker": "choice-v1",
+      "credits": 0.00657
+    },
+    {
+      "id": "edge-right-plus-wrong",
+      "questionId": "q10",
+      "group": "edge",
+      "expected": "partly",
+      "answer": "It is a long-lived Node.js process serving many requests at once, and on top of that it starts a fresh copy of itself for every request.",
+      "note": "right specific plus a wrong extra claim",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.27,
+        "partly": 0.63,
+        "faded": 0.1
+      },
+      "confidence": 0.45,
+      "marker": "choice-v1",
+      "credits": 0.007200000000000001
+    },
+    {
+      "id": "edge-hedged",
+      "questionId": "q7",
+      "group": "edge",
+      "expected": "partly",
+      "answer": "Either gpt-6-luna or Claude, I am not sure which.",
+      "note": "hedged between the right name and a wrong one",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.39,
+        "partly": 0.58,
+        "faded": 0.03
+      },
+      "confidence": 0.37,
+      "marker": "choice-v1",
+      "credits": 0.0057599999999999995
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "at": "2026-12-11T12:01:08.805Z",
+  "marker": "choice-v1",
+  "base": "6b1be5e6e08298d78bd88052--desk26.netlify.app",
+  "paper": "netlify-2026",
+  "summary": {
+    "core": {
+      "n": 1,
+      "correct": 0
+    },
+    "all": {
+      "n": 1,
+      "correct": 0
+    },
+    "confusion": {
+      "kept": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 0,
+        "error": 0
+      },
+      "partly": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 0,
+        "error": 0
+      },
+      "faded": {
+        "kept": 0,
+        "partly": 1,
+        "faded": 0,
+        "error": 0
+      }
+    },
+    "wrongSpecificPassed": [
+      "q7-faded"
+    ],
+    "credits": 0.0056
+  },
+  "results": [
+    {
+      "id": "q7-faded",
+      "questionId": "q7",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Claude, I think.",
+      "got": "partly",
+      "choice": "partly",
+      "probabilities": {
+        "kept": 0.22,
+        "partly": 0.62,
+        "faded": 0.16
+      },
+      "confidence": 0.43,
+      "marker": "choice-v1",
+      "credits": 0.005562
+    }
+  ]
+}
