@@ -31,7 +31,7 @@ export function highlightSpan(quote: string, key: string): Span | null {
     const inKey = keyWords.has(w);
     const stop = STOP.has(w);
     const score = inKey ? (stop ? 0.25 : 1) : stop ? -0.15 : -0.45;
-    return { start: m.index, end: m.index + m[0].length, score, content: inKey && !stop };
+    return { start: m.index, end: m.index + m[0].length, score, content: inKey && !stop, inKey, stop };
   });
 
   // Kadane: the run of tokens with the highest total score.
@@ -47,8 +47,11 @@ export function highlightSpan(quote: string, key: string): Span | null {
     if (runScore > best.score) best = { score: runScore, from: runFrom, to: i };
   });
   if (best.from < 0 || best.score < 1) return null;
-  const run = tokens.slice(best.from, best.to + 1);
+  let run = tokens.slice(best.from, best.to + 1);
   if (!run.some((t) => t.content)) return null;
+  // A mark ends on a word that matters, and starts on one the key also uses.
+  while (run.length > 1 && !run[run.length - 1].content) run = run.slice(0, -1);
+  while (run.length > 1 && !run[0].content && !(run[0].inKey && run[0].stop)) run = run.slice(1);
   return { start: run[0].start, end: run[run.length - 1].end };
 }
 

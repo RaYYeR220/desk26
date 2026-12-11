@@ -169,7 +169,8 @@ export default function NewPaper() {
       {closed && (
         <div className="notice closed" role="status">
           <div>
-            The desk is closed for new papers this month; Netlify's exam stays open.
+            The desk is closed for new papers this month; Netlify's exam stays open. Papers already set can still be sat, and you can still list your reading
+            here: listing never calls a model.
             <div className="act">
               <Link className="link" href={`/p/${NETLIFY}`}>
                 Sit Netlify's 2026 exam

@@ -58,6 +58,9 @@ describe("the line you forgot", () => {
     expect(mark).toBe("More than 10,000");
     expect(before + mark + after).toBe(quote);
     expect(splitQuote("The beta currently runs on gpt-6-luna.", "gpt-6-luna")[1]).toBe("gpt-6-luna");
+    // never ends on a filler word
+    const long = "An instance is a long-lived process that handles many requests, so a single instance absorbs a burst.";
+    expect(splitQuote(long, "A long-lived process handling many requests at once, so a")[1]).toBe("a long-lived process that handles many requests");
   });
 
   it("marks nothing when the key shares nothing specific with the quote", () => {

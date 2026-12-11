@@ -198,11 +198,18 @@
   flex-direction: column;
   min-height: 0;
 }
+.front-in > *,
+.back-in > * {
+  flex-shrink: 0;
+}
 .mcard.pinned .back-in {
   overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--line-2) transparent;
-  padding-right: 4px;
+  padding: 0 4px 22px 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
 }
 
 /* front: the piece itself */
@@ -265,14 +272,14 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding-bottom: 9px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
 }
 .hrows {
   display: flex;
   flex-direction: column;
-  gap: 13px;
-  margin-top: 11px;
+  gap: 11px;
+  margin-top: 9px;
 }
 .hrow {
   position: relative;
@@ -325,7 +332,7 @@
   display: grid;
 }
 .hswap > * {
-  margin-top: 7px;
+  margin-top: 6px;
 }
 .hb,
 .hquote {
@@ -361,7 +368,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 7px;
+  margin-top: 6px;
   font-size: 11px;
   color: var(--ink-3);
   opacity: 0;

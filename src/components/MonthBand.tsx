@@ -47,13 +47,22 @@ export function MonthBand({ cards, onSit }: { cards: MonthCard[]; onSit: (questi
 
   // The open card's width in pixels, so its text is laid out once and revealed, not reflowed.
   const [wo, setWo] = useState(420);
+  const [tall, setTall] = useState(false);
   useEffect(() => {
     const el = rootRef.current;
     if (!el || narrow || !("ResizeObserver" in window)) return;
-    const ro = new ResizeObserver(([e]) => setWo(Math.round(Math.max(340, Math.min(540, e.contentRect.width * 0.33)))));
+    const ro = new ResizeObserver(([e]) => {
+      setWo(Math.round(Math.max(340, Math.min(540, e.contentRect.width * 0.33))));
+      setTall(e.contentRect.height >= 350);
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, [narrow]);
+  // How much of a blind answer or a line fits under its question: two lines on short
+  // screens, three on tall ones, always cut at a word.
+  const fit = Math.floor((wo - 34) / 6.6) * (tall ? 3 : 2) - 4;
+  const fitRef = useRef(fit);
+  fitRef.current = fit;
 
   useEffect(() => {
     if (!active) return;
@@ -93,7 +102,7 @@ export function MonthBand({ cards, onSit }: { cards: MonthCard[]; onSit: (questi
         await wait(380);
         setRow(row.id, { phase: 2 });
         if (row.state === "struckBlind" && row.blindAnswer) {
-          const words = clip(plain(row.blindAnswer), 150).split(" ");
+          const words = clip(plain(row.blindAnswer), fitRef.current).split(" ");
           const per = Math.min(70, 1300 / words.length);
           for (let w = 1; w <= words.length; w++) {
             setRow(row.id, { words: w });
@@ -261,7 +270,7 @@ export function MonthBand({ cards, onSit }: { cards: MonthCard[]; onSit: (questi
         return (
           <article
             key={c.month}
-            className={`mcard ${c.kind === "blog" ? "b" : "c"} ${c.source ? "is-src" : ""} ${i === focusIndex ? "cur" : ""} ${open ? "open" : ""} ${turned ? "turned" : ""} ${isPinned ? "pinned" : ""}`}
+            className={`mcard ${c.kind === "blog" ? "b" : "c"} ${c.source ? "is-src" : ""} ${i === focusIndex ? "cur" : ""} ${open ? "open" : ""} ${turned ? "turned" : ""} ${pinned === i ? "pinned" : ""}`}
             onClick={(e) => {
               // the header button toggles; elsewhere a click only opens, so reading a card never closes it
               if ((e.target as HTMLElement).closest("a, button")) return;
@@ -297,7 +306,13 @@ export function MonthBand({ cards, onSit }: { cards: MonthCard[]; onSit: (questi
               </div>
               {c.source && (
                 <div className="face back" aria-hidden={!turned}>
-                  {turned && <Back card={c} rows={rows} compact={isPinned ? [] : play.compact} note={isPinned || play.note} onSit={onSit} final={isPinned} full={pinned === i} interactive={isPinned} />}
+                  {turned &&
+                    (restCard === i ? (
+                      // no motion: the card rests on the sequence's last frame
+                      <Back card={c} rows={rows} compact={c.rows.slice(0, -1).map((r) => r.id)} note onSit={onSit} final={false} interactive={false} fit={fit} />
+                    ) : (
+                      <Back card={c} rows={rows} compact={pinned === i ? [] : play.compact} note={pinned === i || play.note} onSit={onSit} final={pinned === i} full={pinned === i} interactive={pinned === i} fit={fit} />
+                    ))}
                 </div>
               )}
             </div>
@@ -340,6 +355,7 @@ function Back({
   final,
   full = false,
   interactive,
+  fit = 150,
 }: {
   card: MonthCard;
   rows: Record<string, RowPlay>;
@@ -352,6 +368,8 @@ function Back({
   full?: boolean;
   /** Buttons to answer a question are shown. */
   interactive: boolean;
+  /** Characters of a blind answer or a line that fit the card. */
+  fit?: number;
 }) {
   const kept = card.rows.filter((r) => r.state === "accepted");
   return (
@@ -361,7 +379,7 @@ function Back({
       </div>
       <ol className="hrows">
         {card.rows.map((r) => (
-          <HeroQuestion key={r.id} row={r} play={rows[r.id]} compact={compact.includes(r.id)} final={final} full={full} sit={interactive} onSit={onSit} />
+          <HeroQuestion key={r.id} row={r} play={rows[r.id]} compact={compact.includes(r.id)} final={final} full={full} sit={interactive} fit={fit} onSit={onSit} />
         ))}
       </ol>
       {(card.dropped.length > 0 || card.alsoTitles.length > 0) && (
@@ -390,8 +408,10 @@ function HeroQuestion({
   final,
   full,
   sit,
+  fit,
   onSit,
 }: {
+  fit: number;
   row: HeroRow;
   play?: RowPlay;
   compact: boolean;
@@ -402,10 +422,10 @@ function HeroQuestion({
 }) {
   const phase = play?.phase ?? 0;
   const struck = row.state === "struckBlind";
-  const blind = row.blindAnswer ? (full ? plain(row.blindAnswer) : clip(plain(row.blindAnswer), 150)) : "";
+  const blind = row.blindAnswer ? (full ? plain(row.blindAnswer) : clip(plain(row.blindAnswer), fit)) : "";
   const words = blind.split(" ");
   const typed = play && Number.isFinite(play.words) ? words.slice(0, play.words).join(" ") : blind;
-  const quote = row.quote ? (full ? plain(row.quote) : clip(plain(row.quote), 150)) : "";
+  const quote = row.quote ? (full ? plain(row.quote) : clip(plain(row.quote), fit)) : "";
   const cls = [`hrow`, struck ? "struck" : "kept", `ph${phase}`, compact ? "compact" : "", final ? "final" : ""].join(" ");
   return (
     <li className={cls}>
