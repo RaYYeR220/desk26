@@ -19,6 +19,22 @@ describe("extractArticle", () => {
     expect(r.text).toMatch(/origin in Frankfurt\.\n\nThe culprit/);
   });
 
+  it("reads minimal pages that leave out the optional html/body tags, joining hard-wrapped lines", () => {
+    const r = extractArticle(fixture("no-body.html"), "https://minimal.example.com/look-silly/");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.title).toBe("Willingness to look silly");
+    expect(r.text).toContain("Out of eleven acronyms, the team itself disagreed on the meaning of four of them");
+    expect(r.text).toContain("Although there are some downsides, e.g., failing interviews where the interviewer very clearly thought I was silly");
+    expect(r.text).not.toMatch(/Support|home$/);
+  });
+
+  it("drops bylines that are really page furniture", () => {
+    const html = fixture("article.html").replace('<p class="byline">By Dana Ortiz &middot; March 5, 2026</p>', '<p class="byline">About the author.</p>').replace('<meta name="author" content="Dana Ortiz">', "");
+    const r = extractArticle(html, "https://eng.example.com/cache");
+    expect(r.ok && r.byline).toBeFalsy();
+  });
+
   it("calls out paywalls", () => {
     const r = extractArticle(fixture("paywall.html"), "https://news.example.com/caches");
     expect(r).toMatchObject({ ok: false, reason: expect.stringMatching(/paywall/) });
