@@ -1,0 +1,36 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { questionShape } from "../server/shape.ts";
+
+// Every question the real writer drafted on our first test papers.
+const real: string[] = JSON.parse(readFileSync(new URL("./fixtures/real-drafts.json", import.meta.url), "utf8"));
+
+describe("questionShape", () => {
+  it("rejects exactly the two-part questions among the real drafts", () => {
+    const rejected = real.map((q, i) => (questionShape(q) ? i : -1)).filter((i) => i >= 0);
+    expect(rejected).toEqual([0, 1, 4, 6, 7]);
+  });
+
+  it.each([
+    "What changed, and how long did it take?",
+    "Which tool did they pick and why did it win?",
+    "Did the migration work? Why or why not?",
+    "Which database did the team choose, and did it ship on time?",
+    "What does the author call it; and where does the name come from?",
+  ])("rejects %s", (q) => expect(questionShape(q)).not.toBeNull());
+
+  it.each([
+    "What were the hit rates before and after the change?",
+    "Why did reads and writes diverge in the author's benchmark?",
+    "How does the author compare Postgres and SQLite for small apps?",
+    "What did the team do with the 1,400 keys and the origin bandwidth?",
+    "According to the piece, what does the founder's boast imply about source code, which the author calls absurd?",
+    "Why does the author say the web is now open to millions, maybe billions, of new users?",
+    "What did the author find when she sat down and wrote the first version?",
+  ])("accepts %s", (q) => expect(questionShape(q)).toBeNull());
+
+  it("explains why it rejected", () => {
+    expect(questionShape("What is it? Why?")).toMatch(/more than one question/);
+    expect(questionShape("What is it, and why does it matter?")).toMatch(/two questions/);
+  });
+});
