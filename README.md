@@ -2,7 +2,7 @@
 
 Sit the exam of everything you read in 2026.
 
-Year-end wraps count what you consumed and tell you how well you did. Desk 26 tests what stayed. Bring your year's reading — links, notes, Kindle highlights, browser bookmarks, a Readwise or Goodreads export — and an examiner board of models from different providers, all through Netlify AI Gateway, sets a paper only someone who actually read those pieces could pass:
+Year-end wraps count what you consumed and tell you how well you did. Desk 26 tests what stayed. Bring your year's reading (links, notes, Kindle highlights, browser bookmarks, a Readwise or Goodreads export) and an examiner board of models from different providers, all through Netlify AI Gateway, sets a paper only someone who actually read those pieces could pass:
 
 1. **The writer** (Anthropic's Haiku 5.5) drafts two questions from each piece, each with the exact line that answers it.
 2. **Two checks with no model in them** throw out any question that asks two things at once, and any whose line isn't really in the text.
@@ -31,6 +31,7 @@ SEED_TOKEN=... node scripts/seed-netlify-paper.ts <baseUrl> --file netlify-2026.
 node scripts/copy-paper.ts netlify-2026 [--apply]   # copy a set paper from the draft store to production (dry run by default)
 node scripts/export-paper.ts <store> <paperId|alias> --paper out.json --events out-events.json
 node scripts/ledger.ts [store]                       # this month's spend, call by call
+node scripts/snapshot-netlify.ts <baseUrl> netlify-2026.json   # the landing's first-paint copy of Netlify's paper
 ```
 
 Environment: `VISITOR_SALT` (required outside local dev), `MONTHLY_AI_CREDIT_CAP` (default 25), `SEED_TOKEN` (seed script only).

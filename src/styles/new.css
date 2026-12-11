@@ -189,7 +189,10 @@
 }
 .srcs {
   display: grid;
-  max-height: min(52vh, 520px);
+  max-height: min(62vh, 640px);
+  padding-bottom: 14px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--line-2) transparent;

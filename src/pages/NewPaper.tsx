@@ -3,7 +3,7 @@ import { windowFor, estimatePaper } from "../../server/estimate.ts";
 import { api, ApiError, ownerTokens, type Origin, type SourceCandidate } from "../api.ts";
 import { BudgetMeter, useBudget } from "../components/Budget.tsx";
 import { Link, useTitle } from "../components/ui.tsx";
-import { shortDate, siteOf, thousands } from "../lib/format.ts";
+import { plural, shortDate, siteOf, thousands } from "../lib/format.ts";
 import { NETLIFY } from "../lib/netlify.ts";
 import { navigate } from "../router.ts";
 import "../styles/new.css";
@@ -49,7 +49,7 @@ const ORIGIN_LABEL: Record<Origin, string> = { links: "link", notes: "note", kin
 function metaOf(s: SourceCandidate): string {
   const parts: string[] = [ORIGIN_LABEL[s.origin]];
   if (s.basis === "url") parts.push(siteOf(s.url) ?? "link");
-  if (s.basis === "text") parts.push(`${thousands(s.chars)} chars${s.items ? ` · ${s.items} highlights` : ""}`);
+  if (s.basis === "text") parts.push(`${thousands(s.chars)} chars${s.items ? ` · ${plural(s.items, "highlight")}` : ""}`);
   if (s.basis === "memory") parts.push("title only");
   if (s.date) parts.push(shortDate(s.date, true));
   return parts.join(" · ");

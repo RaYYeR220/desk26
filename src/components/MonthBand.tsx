@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { clip, p2, plain, shortDate, thousands } from "../lib/format.ts";
+import { clip, p2, plain, shortDate, spineTitle, thousands } from "../lib/format.ts";
 import type { HeroRow, MonthCard } from "../lib/netlify.ts";
 import { Glyph, Link, useLive, useMedia, useReducedMotion } from "./ui.tsx";
 import "../styles/band.css";
@@ -301,11 +301,11 @@ export function MonthBand({ cards, onSit }: { cards: MonthCard[]; onSit: (questi
               <div className="face spine" aria-hidden={open}>
                 <div className="vt">{c.spine}</div>
               </div>
-              <div className="face front" aria-hidden={!open || turned}>
+              <div className="face front" aria-hidden={!open || turned} inert={!open || turned}>
                 <Front card={c} />
               </div>
               {c.source && (
-                <div className="face back" aria-hidden={!turned}>
+                <div className="face back" aria-hidden={!turned} inert={!turned}>
                   {turned &&
                     (restCard === i ? (
                       // no motion: the card rests on the sequence's last frame
@@ -386,10 +386,10 @@ function Back({
         <div className={`dn mono ${note ? "in" : ""}`}>
           {card.dropped.length > 0 && (
             <p>
-              {card.dropped.length} more drafted, dropped before the blind test: {card.dropped.map((d) => d.why).join("; ")}
+              +{card.dropped.length} dropped before the blind test: {card.dropped.map((d) => d.why).join("; ")}
             </p>
           )}
-          {card.alsoTitles.length > 0 && <p>Also on the paper from {card.mon}: {card.alsoTitles.join(" · ")}</p>}
+          {card.alsoTitles.length > 0 && <p>+{card.alsoTitles.length} more from {card.mon} on the paper: {card.alsoTitles.map((t) => spineTitle(t, 40)).join(" · ")}</p>}
         </div>
       )}
       {interactive && kept.length === 0 && (

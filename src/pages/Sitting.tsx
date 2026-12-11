@@ -3,7 +3,7 @@ import { api, ApiError, mySittings, sittingPaper, type PublicPaper, type PublicQ
 import { MarkCard } from "../components/MarkCard.tsx";
 import { Glyph, Link, useTitle } from "../components/ui.tsx";
 import { keptScore, plural, shortDate } from "../lib/format.ts";
-import { isNetlify, NETLIFY, sourceMeta } from "../lib/netlify.ts";
+import { isNetlify, sourceMeta } from "../lib/netlify.ts";
 import { navigate } from "../router.ts";
 import { NotFound } from "./NotFound.tsx";
 import "../styles/sitting.css";
@@ -265,9 +265,9 @@ export default function SittingPage({ sid, start }: { sid: string; start?: strin
                           Try again
                         </button>
                       )}
-                      <Link className="link" href={`/p/${NETLIFY}`}>
-                        Netlify's 2026 exam
-                      </Link>
+                      <button type="button" className="textbtn" onClick={() => submit(true)}>
+                        I don't remember it
+                      </button>
                     </div>
                   </div>
                 </div>
