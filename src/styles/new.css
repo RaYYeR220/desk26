@@ -364,8 +364,10 @@
   }
   .tabs {
     padding: 0 4px;
+    flex-wrap: wrap;
   }
   .tabs button {
+    height: 42px;
     padding: 0 10px;
     font-size: 14.5px;
   }

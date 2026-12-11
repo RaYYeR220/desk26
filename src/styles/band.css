@@ -566,3 +566,7 @@
   align-items: baseline;
   gap: 7px;
 }
+.band-m .bh {
+  white-space: normal;
+  line-height: 1.5;
+}

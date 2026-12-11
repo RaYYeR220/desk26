@@ -61,6 +61,7 @@ export function MonthBand({ cards, onSit }: { cards: MonthCard[]; onSit: (questi
   // How much of a blind answer or a line fits under its question: two lines on short
   // screens, three on tall ones, always cut at a word.
   const fit = Math.floor((wo - 34) / 6.6) * (tall ? 3 : 2) - 4;
+  const headMax = Math.floor((wo - 34) / 6.5);
   const fitRef = useRef(fit);
   fitRef.current = fit;
 
@@ -190,6 +191,12 @@ export function MonthBand({ cards, onSit }: { cards: MonthCard[]; onSit: (questi
 
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState<number[]>([]);
+  // On a phone the row opens on the first month that's on the paper, where the strikes are.
+  useEffect(() => {
+    const strip = scrollerRef.current;
+    const card = strip?.querySelector<HTMLElement>(`[data-i="${firstPaper}"]`);
+    if (narrow && strip && card && firstPaper > 0) strip.scrollLeft = card.offsetLeft - strip.offsetLeft - parseFloat(getComputedStyle(strip).paddingLeft);
+  }, [narrow, firstPaper]);
   useEffect(() => {
     if (!narrow || !scrollerRef.current || !("IntersectionObserver" in window)) return;
     const io = new IntersectionObserver(
@@ -309,9 +316,9 @@ export function MonthBand({ cards, onSit }: { cards: MonthCard[]; onSit: (questi
                   {turned &&
                     (restCard === i ? (
                       // no motion: the card rests on the sequence's last frame
-                      <Back card={c} rows={rows} compact={c.rows.slice(0, -1).map((r) => r.id)} note onSit={onSit} final={false} interactive={false} fit={fit} />
+                      <Back card={c} rows={rows} compact={c.rows.slice(0, -1).map((r) => r.id)} note onSit={onSit} final={false} interactive={false} fit={fit} headMax={headMax} />
                     ) : (
-                      <Back card={c} rows={rows} compact={pinned === i ? [] : play.compact} note={pinned === i || play.note} onSit={onSit} final={pinned === i} full={pinned === i} interactive={pinned === i} fit={fit} />
+                      <Back card={c} rows={rows} compact={pinned === i ? [] : play.compact} note={pinned === i || play.note} onSit={onSit} final={pinned === i} full={pinned === i} interactive={pinned === i} fit={fit} headMax={headMax} />
                     ))}
                 </div>
               )}
@@ -356,6 +363,7 @@ function Back({
   full = false,
   interactive,
   fit = 150,
+  headMax,
 }: {
   card: MonthCard;
   rows: Record<string, RowPlay>;
@@ -370,12 +378,14 @@ function Back({
   interactive: boolean;
   /** Characters of a blind answer or a line that fit the card. */
   fit?: number;
+  /** Characters that fit the card's one-line header; without it the header wraps. */
+  headMax?: number;
 }) {
   const kept = card.rows.filter((r) => r.state === "accepted");
   return (
     <div className="back-in">
       <div className="bh mono">
-        {shortDate(card.date)} · {card.spine}
+        {headMax ? clip(`${shortDate(card.date)} · ${card.spine}`, headMax) : `${shortDate(card.date)} · ${card.title}`}
       </div>
       <ol className="hrows">
         {card.rows.map((r) => (

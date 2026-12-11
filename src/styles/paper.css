@@ -1,5 +1,5 @@
 .paper-head .lede {
-  max-width: 44em;
+  max-width: 50em;
 }
 .eyebrow .dot.live {
   animation: pulse 1.6s var(--ease) infinite;
