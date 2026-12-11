@@ -234,11 +234,22 @@ describe("setting a paper", () => {
     expect(publicPaper(done, Date.now()).drafts.filter((d) => d.state === "held")).toHaveLength(3);
   });
 
-  it("asks for two per source on a long paper, so it stays inside its cost", async () => {
+  it("asks for two per source on a long paper and skips rewrites, so it stays inside its cost", async () => {
     const asked: number[] = [];
-    const script: Script = { draft: (input) => (asked.push(input.count), honestAndDoctored.draft!(input)), judge: () => 0.1 };
-    await run(Array.from({ length: 6 }, (_, i) => text(`S${i}`)), script);
+    const script: Script = {
+      draft: (input) => {
+        asked.push(input.count);
+        return [
+          { question: `In ${input.title}, how many keys was one page stored under?`, answerKey: "1,400", quote: "the same page was stored under 1,400 different keys.", kind: "recall" },
+          { question: `In ${input.title}, what was the hit rate, and how fast did it climb?`, answerKey: "83 percent within a week", quote: "Within a week the hit rate climbed from 61 to 83 percent", kind: "recall" },
+        ];
+      },
+      judge: () => 0.1,
+    };
+    const { done, board } = await run(Array.from({ length: 6 }, (_, i) => text(`S${i}`)), script);
     expect(new Set(asked)).toEqual(new Set([2]));
+    expect(board.calls.rewrite).toBe(0);
+    expect(done.stats).toMatchObject({ rejectedShape: 6, repaired: 0 });
   });
 
   it("blind-tests the held questions before giving up on a short paper", async () => {

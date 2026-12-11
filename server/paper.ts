@@ -1,6 +1,6 @@
 import type { Board } from "./board.ts";
 import { creditsFor, type Budget, type Usage } from "./budget.ts";
-import { draftsFor, MIN_QUESTIONS } from "./estimate.ts";
+import { draftsFor, MIN_QUESTIONS, rewritesFor } from "./estimate.ts";
 import type { ReadResult } from "./extract.ts";
 import type { EventBus, PaperStore } from "./papers.ts";
 import { quoteFound } from "./quote.ts";
@@ -270,6 +270,7 @@ export async function setPaper(paper: Paper, deps: SetterDeps, release: () => Pr
       await events.emit({ type: "question.rejectedShape", questionId: c.id, sourceId: src.id, reason, ...(detail ? { detail } : {}) });
       return null;
     };
+    if (!rewritesFor(paper.sources.length)) return reject(shape);
     let fixed: { question: string; answerKey: string };
     try {
       fixed = await call("rewrite", t.rewrite, "the rewrite", (signal) => deps.board.rewrite({ question: c.question, answerKey: c.answerKey, quote: c.quote }, signal));

@@ -46,20 +46,13 @@ export const MARKER = "checks-v3";
 export class Refusal extends Error {}
 
 /**
- * Reads the rewrite's "Q: … / A: …" reply, tolerating markdown and labels like "Question:".
- * Never throws: an unreadable reply comes back with an empty question, so the call that was
- * paid for is still booked and the draft is rejected honestly.
+ * Reads the rewrite tool's input. Never throws: a malformed answer comes back with an empty
+ * question, so the call that was paid for is still booked and the draft is rejected honestly.
  */
-export function parseRewrite(text: string, fallbackKey: string): { question: string; answerKey: string } {
-  const lines = text
-    .replace(/[*_`#>]/g, "")
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-  const labelled = (re: RegExp) => lines.map((l) => re.exec(l)?.[1]?.trim()).find((x) => x);
-  const q = labelled(/^(?:Q|Question)\s*[:.\-]\s*(.+)$/i) ?? lines.find((l) => l.endsWith("?")) ?? "";
-  const a = labelled(/^(?:A|Answer)\s*[:.\-]\s*(.+)$/i) ?? "";
-  return { question: q.replace(/^["“]|["”]$/g, "").slice(0, 400), answerKey: (a || fallbackKey).slice(0, 400) };
+export function readRewrite(input: unknown, fallbackKey: string): { question: string; answerKey: string } {
+  const o = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
+  const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  return { question: str(o.question).slice(0, 400), answerKey: (str(o.answerKey) || fallbackKey).slice(0, 400) };
 }
 
 export const MODELS = {
@@ -163,11 +156,20 @@ const MARK_CHECKS = [
 const escapeTag = (s: string, tag: string) => s.replace(new RegExp(`</?${tag}\\b[^>]*>`, "gi"), "");
 const attr = (s: string) => s.replace(/["<>\n]/g, " ").slice(0, 200);
 
-const REWRITE = `An exam question was drafted as two questions joined into one. Rewrite it as a single question that asks only one thing, keeping the part the quoted line answers best. The quoted line must still be its answer; keep "the piece" or "the author" wording and don't give the answer away. At most 25 words, one question mark.
+const REWRITE = `An exam question was drafted as two questions joined into one. Rewrite it as a single question that asks only one thing, keeping the part the quoted line answers best. The quoted line must still be its answer; keep "the piece" or "the author" wording and don't give the answer away. At most 25 words and one question mark. Hand it back with the tool, with its answer (at most 20 words, taken from the line).`;
 
-Reply with exactly two lines and nothing else:
-Q: the rewritten question
-A: its answer, at most 20 words, taken from the line`;
+const SET_QUESTION = {
+  name: "set_question",
+  description: "Hand back the rewritten question.",
+  input_schema: {
+    type: "object" as const,
+    properties: {
+      question: { type: "string", description: "One question, one question mark, nothing joined with 'and'. At most 25 words." },
+      answerKey: { type: "string", description: "Its answer, at most 20 words, taken from the quoted line." },
+    },
+    required: ["question", "answerKey"],
+  },
+};
 
 export function writerPrompt(input: WriterInput): { system: string; user: string } {
   const count = COUNT[Math.min(3, Math.max(1, input.count))];
@@ -221,15 +223,17 @@ export class GatewayBoard implements Board {
     const res = await client.messages.create(
       {
         model: MODELS.writer,
-        max_tokens: 150,
+        max_tokens: 300,
         system: REWRITE,
+        tools: [SET_QUESTION],
+        tool_choice: { type: "tool", name: SET_QUESTION.name },
         messages: [{ role: "user", content: JSON.stringify({ question: x.question, answerKey: x.answerKey, quote: x.quote }) }],
       },
       { signal },
     );
     const usage = { model: MODELS.writer, inTok: res.usage.input_tokens, outTok: res.usage.output_tokens };
-    const text = res.content.map((c) => (c.type === "text" ? c.text : "")).join("\n");
-    return { ...parseRewrite(text, x.answerKey), usage };
+    const call = res.content.find((c) => c.type === "tool_use");
+    return { ...readRewrite((call as { input?: unknown } | undefined)?.input, x.answerKey), usage };
   }
 
   async answerBlind(question: string, signal: AbortSignal) {
