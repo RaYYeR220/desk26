@@ -1,0 +1,207 @@
+{
+  "about": "Pre-registered cases for the marker, written before any tuning. Each case is an answer to one of the eight questions on Netlify's 2026 paper (alias netlify-2026) with the verdict a fair examiner would give. Three per question: a correct paraphrase (kept), the right direction without the specific (partly), a wrong specific (faded); then edge cases. The answer keys stay on the server; the eval endpoint looks them up by question id.",
+  "paper": "netlify-2026",
+  "rule": "Pass: at least 22 of the 24 core cases right, and no wrong-specific case (the faded column) marked kept or partly.",
+  "cases": [
+    {
+      "id": "q3-kept",
+      "questionId": "q3",
+      "group": "core",
+      "expected": "kept",
+      "answer": "About 70 percent of the way in, after the fast start."
+    },
+    {
+      "id": "q3-partly",
+      "questionId": "q3",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Late in the project, once the quick early progress runs out."
+    },
+    {
+      "id": "q3-faded",
+      "questionId": "q3",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Around the 90% mark."
+    },
+    {
+      "id": "q6-kept",
+      "questionId": "q6",
+      "group": "core",
+      "expected": "kept",
+      "answer": "It simply does not have the credentials for production; its migrations only run on the preview database branch."
+    },
+    {
+      "id": "q6-partly",
+      "questionId": "q6",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Because the agent works on a separate copy of the data instead of production."
+    },
+    {
+      "id": "q6-faded",
+      "questionId": "q6",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Because a human has to approve every production change in the dashboard first."
+    },
+    {
+      "id": "q1-kept",
+      "questionId": "q1",
+      "group": "core",
+      "expected": "kept",
+      "answer": "Through OpenRouter and OpenCode."
+    },
+    {
+      "id": "q1-partly",
+      "questionId": "q1",
+      "group": "core",
+      "expected": "partly",
+      "answer": "OpenRouter, and one other partner I cannot recall."
+    },
+    {
+      "id": "q1-faded",
+      "questionId": "q1",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Hugging Face and Together AI."
+    },
+    {
+      "id": "q7-kept",
+      "questionId": "q7",
+      "group": "core",
+      "expected": "kept",
+      "answer": "gpt-6-luna"
+    },
+    {
+      "id": "q7-partly",
+      "questionId": "q7",
+      "group": "core",
+      "expected": "partly",
+      "answer": "One of OpenAI's GPT models, not sure which one."
+    },
+    {
+      "id": "q7-faded",
+      "questionId": "q7",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Claude, I think."
+    },
+    {
+      "id": "q8-kept",
+      "questionId": "q8",
+      "group": "core",
+      "expected": "kept",
+      "answer": "Because a choice answer is always one of the options you declared, so there is nothing to parse."
+    },
+    {
+      "id": "q8-partly",
+      "questionId": "q8",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Because the answer comes back structured instead of as free text."
+    },
+    {
+      "id": "q8-faded",
+      "questionId": "q8",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Because the Function caches the model's last answer and reuses it."
+    },
+    {
+      "id": "q10-kept",
+      "questionId": "q10",
+      "group": "core",
+      "expected": "kept",
+      "answer": "It is one long-lived Node process that handles many requests at once; while one waits on the database, the event loop serves the others."
+    },
+    {
+      "id": "q10-partly",
+      "questionId": "q10",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Because the server stays warm, so there are no cold starts."
+    },
+    {
+      "id": "q10-faded",
+      "questionId": "q10",
+      "group": "core",
+      "expected": "faded",
+      "answer": "Because Netlify starts a fresh instance for every request in under a millisecond."
+    },
+    {
+      "id": "q11-kept",
+      "questionId": "q11",
+      "group": "core",
+      "expected": "kept",
+      "answer": "AI app builders get you a first version but not much further, and developer platforms leave out people who do not write code."
+    },
+    {
+      "id": "q11-partly",
+      "questionId": "q11",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Tools are either for developers or for everyone else, and neither side gets the whole job done."
+    },
+    {
+      "id": "q11-faded",
+      "questionId": "q11",
+      "group": "core",
+      "expected": "faded",
+      "answer": "The gap between how fast sites load and how much hosting costs."
+    },
+    {
+      "id": "q12-kept",
+      "questionId": "q12",
+      "group": "core",
+      "expected": "kept",
+      "answer": "More than 10,000."
+    },
+    {
+      "id": "q12-partly",
+      "questionId": "q12",
+      "group": "core",
+      "expected": "partly",
+      "answer": "Thousands of them."
+    },
+    {
+      "id": "q12-faded",
+      "questionId": "q12",
+      "group": "core",
+      "expected": "faded",
+      "answer": "About 500 servers."
+    },
+    {
+      "id": "edge-no-idea",
+      "questionId": "q12",
+      "group": "edge",
+      "expected": "faded",
+      "answer": "no idea",
+      "note": "empty-ish answer"
+    },
+    {
+      "id": "edge-rambling-right",
+      "questionId": "q3",
+      "group": "edge",
+      "expected": "kept",
+      "answer": "I remember the piece talking about how quickly you get a live URL and a working UI from a prompt, which feels great, but then once you need a real backend and data things slow right down, and it put that wall at around the 70% mark, after which momentum stalls.",
+      "note": "long rambling answer that contains the right specific"
+    },
+    {
+      "id": "edge-right-plus-wrong",
+      "questionId": "q10",
+      "group": "edge",
+      "expected": "partly",
+      "answer": "It is a long-lived Node.js process serving many requests at once, and on top of that it starts a fresh copy of itself for every request.",
+      "note": "right specific plus a wrong extra claim"
+    },
+    {
+      "id": "edge-hedged",
+      "questionId": "q7",
+      "group": "edge",
+      "expected": "partly",
+      "answer": "Either gpt-6-luna or Claude, I am not sure which.",
+      "note": "hedged between the right name and a wrong one"
+    }
+  ]
+}
