@@ -32,6 +32,8 @@ export interface AppDeps {
   now?: () => number;
   timeouts?: Partial<{ read: number; draft: number; blind: number; judge: number; mark: number }>;
   streamMs?: number;
+  /** Extra non-secret facts for /api/health (which board, which store). */
+  describe?: () => Record<string, string>;
 }
 
 const ORIGINS = ["links", "notes", "kindle", "bookmarks", "readwise", "goodreads"] as const;
@@ -100,7 +102,7 @@ export function createApp(deps: AppDeps) {
     return c.json({ error: "internal", message: "Something went wrong at the desk." }, 500);
   });
 
-  app.get("/health", (c) => c.json({ ok: true, at: new Date(now()).toISOString() }));
+  app.get("/health", (c) => c.json({ ok: true, at: new Date(now()).toISOString(), ...deps.describe?.() }));
 
   app.get("/budget", async (c) => {
     const { budget } = await services();
