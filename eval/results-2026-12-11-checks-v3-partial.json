@@ -1,0 +1,62 @@
+{
+  "at": "2026-12-11T12:12:53.983Z",
+  "marker": "checks-v3",
+  "base": "6b1be89f0bd6256acbb3864b--desk26.netlify.app",
+  "paper": "netlify-2026",
+  "summary": {
+    "core": {
+      "n": 1,
+      "correct": 1
+    },
+    "all": {
+      "n": 1,
+      "correct": 1
+    },
+    "confusion": {
+      "kept": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 0,
+        "error": 0
+      },
+      "partly": {
+        "kept": 0,
+        "partly": 1,
+        "faded": 0,
+        "error": 0
+      },
+      "faded": {
+        "kept": 0,
+        "partly": 0,
+        "faded": 0,
+        "error": 0
+      }
+    },
+    "wrongSpecificPassed": [],
+    "credits": 0.0171
+  },
+  "results": [
+    {
+      "id": "q1-partly",
+      "questionId": "q1",
+      "group": "core",
+      "expected": "partly",
+      "answer": "OpenRouter, and one other partner I cannot recall.",
+      "got": "partly",
+      "choice": "faded",
+      "probabilities": {
+        "kept": 0.02,
+        "partly": 0.33,
+        "faded": 0.65
+      },
+      "confidence": 0.65,
+      "checks": {
+        "specific": 0.04,
+        "contradicts": 0.58,
+        "direction": 0.76
+      },
+      "marker": "checks-v3",
+      "credits": 0.017082
+    }
+  ]
+}
