@@ -137,11 +137,19 @@ export class EventLog {
     this.seq = startSeq;
   }
 
+  private chain: Promise<void> = Promise.resolve();
+
+  /**
+   * Live listeners hear events in sequence order straight away; writes are chained so the
+   * stored log never has a gap a reconnecting stream could fall into.
+   */
   async emit(body: PaperEventBody): Promise<PaperEvent> {
     const e = { seq: ++this.seq, at: this.now(), ...body } as PaperEvent;
     this.events.push(e);
-    await this.papers.appendEvent(this.paperId, e);
     this.bus.emit(this.paperId, e);
+    const write = this.chain.then(() => this.papers.appendEvent(this.paperId, e));
+    this.chain = write.catch(() => {});
+    await write;
     return e;
   }
 }
