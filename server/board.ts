@@ -37,7 +37,7 @@ export interface MarkResult {
 }
 
 /** Which marking setup produced a verdict, so eval results say what they measured. */
-export const MARKER = "checks-v3";
+export const MARKER = "checks-v4";
 
 export class Refusal extends Error {}
 
@@ -123,17 +123,17 @@ const MARK_CHECKS = [
   {
     type: "predicate" as const,
     name: "specific",
-    instructions: `${MARK_INPUT} Does the reader's answer state the specific thing the question asks for, as the answer key gives it: the same name or names, the same number (wording like "about", "over" or "more than" is fine when the figure matches), or the same mechanism or reason? A paraphrase counts and extra correct detail is fine. False when the answer gives a different name, number or mechanism, gives only one part of a two-part answer, or stays general without the specific.`,
+    instructions: `${MARK_INPUT} Does the reader's answer state the specific thing the question asks for, as the answer key gives it: the same name or names, the same number (wording like "about", "over" or "more than" is fine when the figure matches), or the same mechanism or reason? A paraphrase counts and extra correct detail is fine. It still counts when the answer also adds a wrong extra claim or hedges with another option; those are checked separately. When the question asks for two things (two names, two sides), both are needed; detail in the key beyond what the question asks for is not. False when the answer gives a different name, number or mechanism instead, gives only one of two required parts, or stays general without the specific.`,
   },
   {
     type: "predicate" as const,
     name: "contradicts",
-    instructions: `${MARK_INPUT} Does the reader's answer commit to a specific claim that the answer key or the line contradicts: a different number, a different name, or a different mechanism or reason? Count it even when the answer also states the right specific or hedges between the right one and a wrong one. False when every specific claim in the answer agrees with the key, when the answer is only incomplete or general, or when it makes no claim at all (for example "no idea").`,
+    instructions: `${MARK_INPUT} Does the reader's answer commit to a claim that is wrong according to the answer key or the line: a different number or name, or a different reason or mechanism given as the answer? Count it even when the answer also states the right specific, adds one wrong extra claim, or hedges between the right one and a wrong one. An answer that is only incomplete, vague or general is not a contradiction: a partial version of the key's reason, or a related point that fits with it, is false here. Also false when the answer makes no claim at all (for example "no idea").`,
   },
   {
     type: "predicate" as const,
     name: "direction",
-    instructions: `${MARK_INPUT} Leaving exact names and numbers aside, does the reader's answer point the same way as the answer key: the same general idea, cause or kind of thing? A vague answer about the right thing counts. False for "I don't know", for answers about something else, and for answers whose idea contradicts the key.`,
+    instructions: `${MARK_INPUT} Leaving exact names and numbers aside, does the reader's answer point the same way as the answer key: the same general idea, cause or kind of thing, even if incomplete? A vague answer about the right thing, or a partial version of the key's reason, counts. False for "I don't know", for answers about something else, and for answers that give a different reason, or a wrong name or number, as the answer.`,
   },
 ];
 
