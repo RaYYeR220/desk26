@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Usage } from "./budget.ts";
 import type { Basis, Draft, Verdict } from "./types.ts";
+import { fromChecks } from "./verdict.ts";
 
 /**
  * The examiner board. Every model sits behind this interface so the pipeline and marking
@@ -28,13 +29,15 @@ export interface MarkResult {
   verdict: Verdict;
   probabilities: Partial<Record<Verdict, number>>;
   confidence: number | null;
-  /** Yes/no checks the marker answered alongside its verdict, as probabilities. */
+  /** The marker's yes/no checks behind the verdict, as probabilities (see verdict.ts). */
   checks?: Record<string, number>;
+  /** The marker's top choice before Desk 26 asks it to be sure. */
+  choice?: Verdict;
   usage: Usage;
 }
 
 /** Which marking setup produced a verdict, so eval results say what they measured. */
-export const MARKER = "choice-v1";
+export const MARKER = "checks-v2";
 
 export class Refusal extends Error {}
 
@@ -113,12 +116,25 @@ const BLIND = `You are sitting an exam without having read the text it is about.
 
 const JUDGE = `The input has an exam question, its answer key, and an answer written by someone who never read the source. Does the candidate answer state the key fact of the answer key? A paraphrase counts. A vague, generic, hedged or merely plausible answer that doesn't commit to the key fact does not.`;
 
-const MARK = `Mark a reader's answer to an exam question about a piece they read. The input has the question, the answer key, the supporting quote from the piece (null when the question was set from general knowledge of a book) and the reader's answer. Judge whether the answer conveys the key point of the answer key, including its specific: the right number, name or mechanism. A wrong number, only one of two names, or a hedged guess is not kept. Ignore spelling, grammar and length.`;
+const MARK_INPUT = `The input has an exam question about a piece of writing, the answer key, the line from the piece that supports it (null when the question was set from general knowledge of a book), and a reader's answer written from memory. Ignore spelling, grammar and length.`;
 
-const MARK_CHOICES = [
-  { value: "kept", description: "conveys the key point, specifics right" },
-  { value: "partly", description: "right direction, but the specific is missing, wrong or only half there" },
-  { value: "faded", description: "wrong, empty or generic" },
+/** Three yes/no checks; verdict.ts turns their probabilities into kept, partly or faded. */
+const MARK_CHECKS = [
+  {
+    type: "predicate" as const,
+    name: "specific",
+    instructions: `${MARK_INPUT} Does the reader's answer state the specific thing the question asks for, as the answer key gives it: the same name or names, the same number (wording like "about", "over" or "more than" is fine when the figure matches), or the same mechanism or reason? A paraphrase counts and extra correct detail is fine. False when the answer gives a different name, number or mechanism, gives only one part of a two-part answer, or stays general without the specific.`,
+  },
+  {
+    type: "predicate" as const,
+    name: "contradicts",
+    instructions: `${MARK_INPUT} Does the reader's answer commit to a specific claim that the answer key or the line contradicts: a different number, a different name, or a different mechanism or reason? Count it even when the answer also states the right specific or hedges between the right one and a wrong one. False when every specific claim in the answer agrees with the key, when the answer is only incomplete or general, or when it makes no claim at all (for example "no idea").`,
+  },
+  {
+    type: "predicate" as const,
+    name: "direction",
+    instructions: `${MARK_INPUT} Leaving exact names and numbers aside, does the reader's answer point the same way as the answer key: the same general idea, cause or kind of thing? A vague answer about the right thing counts. False for "I don't know", for answers about something else, and for answers whose idea contradicts the key.`,
+  },
 ];
 
 const escapeTag = (s: string, tag: string) => s.replace(new RegExp(`</?${tag}\\b[^>]*>`, "gi"), "");
@@ -211,17 +227,19 @@ export class GatewayBoard implements Board {
       {
         model: MODELS.examiner,
         input: [{ role: "user", content: [{ type: "input_json", data: { question: x.question, answerKey: x.answerKey, quote: x.quote, answer: x.answer } }] }],
-        questions: [{ type: "choice", name: "verdict", instructions: MARK, choices: MARK_CHOICES }],
+        questions: MARK_CHECKS,
       },
       { signal },
     );
     const usage = { model: MODELS.examiner, inTok: d.usage.input_tokens, outTok: d.usage.output_tokens };
-    const a = d.answers[0];
-    if (!a || a.type !== "choice") throw new Refusal("the marker declined to mark this answer");
-    const verdict = String(a.choice) as Verdict;
-    if (!["kept", "partly", "faded"].includes(verdict)) throw new Error(`unexpected verdict ${verdict}`);
-    const probabilities: Partial<Record<Verdict, number>> = {};
-    for (const p of a.probabilities) probabilities[String(p.value) as Verdict] = p.probability;
-    return { verdict, probabilities, confidence: a.confidence, usage };
+    const p: Record<string, number> = {};
+    for (const [i, a] of d.answers.entries()) {
+      if (!a || a.type !== "predicate") throw new Refusal("the marker declined to mark this answer");
+      p[a.name ?? MARK_CHECKS[i].name] = a.probability;
+    }
+    if (!["specific", "contradicts", "direction"].every((k) => typeof p[k] === "number")) throw new Error("the marker skipped a check");
+    const checks = { specific: p.specific, contradicts: p.contradicts, direction: p.direction };
+    const v = fromChecks(checks);
+    return { verdict: v.verdict, choice: v.choice, probabilities: v.probabilities, confidence: v.confidence, checks, usage };
   }
 }

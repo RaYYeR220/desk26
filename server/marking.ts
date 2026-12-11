@@ -40,8 +40,9 @@ export async function markAnswer(
   return {
     mark: {
       questionId: c.id,
-      verdict: calibratedVerdict(r.probabilities, r.verdict),
-      choice: r.verdict,
+      // A marker that answers checks has already turned them into a verdict (verdict.ts).
+      verdict: r.checks ? r.verdict : calibratedVerdict(r.probabilities, r.verdict),
+      choice: r.choice ?? r.verdict,
       probabilities: r.probabilities,
       confidence: r.confidence,
       ...(r.checks ? { checks: r.checks } : {}),

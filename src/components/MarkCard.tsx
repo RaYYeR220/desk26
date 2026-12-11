@@ -68,12 +68,27 @@ export function MarkCard({ r, fresh, date }: { r: Revealed; fresh: boolean; date
               </>
             )}
           </div>
+          {r.checks && !r.dontRemember && step >= 2 && (
+            <ul className="mk-checks mono" aria-label="The marker's checks">
+              <li>
+                states the key's specific <b>{p2(r.checks.specific)}</b>
+              </li>
+              <li>
+                says something the line contradicts <b>{p2(r.checks.contradicts)}</b>
+              </li>
+              <li>
+                right direction <b>{p2(r.checks.direction)}</b>
+              </li>
+            </ul>
+          )}
           <p className="mk-note">
             {r.dontRemember
               ? "“I don't remember” is marked faded without asking the marker."
-              : leaned
-                ? `The marker leaned ${leaned}. An answer counts as kept only when the marker is at least 60% sure.`
-                : "Kept counts 1, partly a half, faded nothing."}
+              : r.checks
+                ? "Kept needs the specific right and nothing that contradicts it. Kept counts 1, partly a half."
+                : leaned
+                  ? `The marker leaned ${leaned}. An answer counts as kept only when the marker is at least 60% sure.`
+                  : "Kept counts 1, partly a half, faded nothing."}
           </p>
         </div>
       </div>

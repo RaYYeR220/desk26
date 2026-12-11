@@ -321,6 +321,7 @@ export function createApp(deps: AppDeps) {
       choice: m.choice ?? null,
       probabilities: m.probabilities,
       confidence: m.confidence,
+      checks: m.checks ?? null,
       dontRemember: m.dontRemember,
       answer: m.answer,
       answerKey: c.answerKey,

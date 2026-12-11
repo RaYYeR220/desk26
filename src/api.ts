@@ -61,6 +61,8 @@ export interface Revealed {
   choice: Verdict | null;
   probabilities: Partial<Record<Verdict, number>>;
   confidence: number | null;
+  /** The marker's three checks behind the verdict, when it answered them. */
+  checks: { specific: number; contradicts: number; direction: number } | null;
   dontRemember: boolean;
   answer: string | null;
   answerKey: string;
