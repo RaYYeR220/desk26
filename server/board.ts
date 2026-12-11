@@ -59,8 +59,9 @@ export function parseDrafts(input: unknown): Draft[] {
 
 const WRITER_TEXT = `You write exam questions for a reader who says they read the piece in <source>. Write two questions that only someone who actually read THIS piece could answer.
 
-- Each question asks exactly one thing and ends with its only question mark: never hang a second question on it ("…, and why…", "…, and what…"). At most 25 words, about a specific detail of this text: a claim, number, name, example, comparison or step in its argument. Prefer details a reader could still remember a month later over trivia.
-- Someone who knows the topic well but never read this piece must not be able to answer from general knowledge. Don't ask what the piece is about, its title or author, or for opinions.
+- Each question asks exactly one thing and ends with its only question mark. Never hang a second question on it: not "What did they ship, and why?" but "What did they ship?".
+- Ask about something concrete that is particular to this text: a number, a name, a named example, a specific mechanism, a comparison it makes, or a claim that would surprise someone. At most 25 words. Prefer details a reader could still remember a month later over trivia.
+- Someone who knows the topic well but never read this piece must not be able to answer from general knowledge. Avoid questions whose answer is a sensible general principle anyone could guess (e.g. "Why shouldn't developers bet on one AI model?"). Don't ask what the piece is about, its title or author, or for opinions.
 - Don't give the answer away. Refer to "the piece" or "the author" with just enough context to point at the passage.
 - answerKey: the expected answer, at most 20 words.
 - quote: one or two consecutive sentences copied exactly from the source that prove the answer. No ellipses, no changes.
@@ -90,9 +91,9 @@ const SET_QUESTIONS = {
         items: {
           type: "object",
           properties: {
-            question: { type: "string" },
-            answerKey: { type: "string" },
-            quote: { type: "string" },
+            question: { type: "string", description: "One question, one question mark, no second question joined with 'and'. At most 25 words." },
+            answerKey: { type: "string", description: "The expected answer, at most 20 words." },
+            quote: { type: "string", description: "One or two consecutive sentences copied exactly from the source." },
             kind: { type: "string", enum: ["recall", "explain", "apply"] },
           },
           required: ["question", "answerKey", "quote", "kind"],
