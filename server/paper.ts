@@ -8,7 +8,7 @@ import { shareTitle, siteOf } from "./share.ts";
 import { MAX_QUESTIONS, selectQuestions } from "./select.ts";
 import { MEMORY_NOTE } from "./sources/index.ts";
 import { windowFor, windowText } from "./sources/window.ts";
-import type { Basis, Candidate, Draft, Origin, Paper, PaperEvent, PaperEventBody, PaperSource, PaperStats, PublicQuestion } from "./types.ts";
+import type { Basis, Candidate, Draft, Origin, Paper, PaperEvent, PaperEventBody, PaperSource, PaperStats, PublicDraft, PublicQuestion } from "./types.ts";
 import { errorText, mapLimit, shortHash, TimeoutError, withTimeout } from "./util.ts";
 
 export interface SourceInput {
@@ -102,6 +102,34 @@ export function publicQuestions(paper: Paper): PublicQuestion[] {
   });
 }
 
+/**
+ * Every drafted question and what became of it, for the paper's page and the board's
+ * replay. `quote` appears only on struck questions and only when the viewer may see the
+ * source itself; questions on the paper never carry a blind answer or a line.
+ */
+export function publicDrafts(paper: Paper, opts: { links: boolean }): PublicDraft[] {
+  const checked = (c: Candidate) => c.state === "accepted" || c.state === "struckBlind";
+  return paper.candidates
+    .filter((c): c is Candidate & { state: PublicDraft["state"] } => c.state !== "drafted")
+    .map((c) => {
+      const d: PublicDraft = {
+        id: c.id,
+        sourceId: c.sourceId,
+        kind: c.kind,
+        question: c.question,
+        state: c.state,
+        onPaper: paper.questionIds.includes(c.id),
+        probability: checked(c) ? (c.blindProbability ?? null) : null,
+      };
+      if (c.state === "struckBlind") {
+        if (c.blindAnswer) d.blindAnswer = c.blindAnswer;
+        if (opts.links && c.quote) d.quote = c.quote;
+      }
+      if (c.reason && (c.state === "rejectedShape" || c.state === "dropped")) d.reason = c.reason;
+      return d;
+    });
+}
+
 const STALL_MS = 15 * 60_000;
 
 /**
@@ -133,6 +161,7 @@ export function publicPaper(paper: Paper, now: number, opts: { links?: boolean }
       reason: s.reason,
     })),
     questions: paper.status === "ready" ? publicQuestions(paper) : [],
+    drafts: paper.status === "setting" ? [] : publicDrafts(paper, { links }),
     stats: paper.stats,
     estimateCredits: paper.estimateCredits,
     memoryNote: memory ? MEMORY_NOTE : undefined,

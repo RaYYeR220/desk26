@@ -117,6 +117,26 @@ export interface PublicQuestion {
   check: Candidate["check"];
 }
 
+/**
+ * What the board did with one drafted question, as anyone may see it once the paper is set.
+ * Everything here was already in the paper's public event stream except a struck question's
+ * line, which is only included where the viewer may see the source itself. Questions on the
+ * paper never carry the blind answer or the line: either would give the answer away.
+ */
+export interface PublicDraft {
+  id: string;
+  sourceId: string;
+  kind: QuestionKind;
+  question: string;
+  state: Exclude<CandidateState, "drafted">;
+  onPaper: boolean;
+  /** The blind examiner's chance of having stated the key fact; null when nothing was checked. */
+  probability: number | null;
+  blindAnswer?: string;
+  quote?: string;
+  reason?: string;
+}
+
 export interface PaperEventBase {
   seq: number;
   at: number;

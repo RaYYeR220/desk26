@@ -84,6 +84,34 @@ describe("setting a paper", () => {
     expect(wire).not.toContain('"quote"');
   });
 
+  it("lists what became of every draft, showing a struck question's line only where links are public", async () => {
+    const script: Script = {
+      draft: (input) => [
+        { question: `In ${input.title}, how many keys was one page stored under?`, answerKey: "1,400", quote: "the same page was stored under 1,400 different keys.", kind: "recall" },
+        { question: `In ${input.title}, what did the hit rate climb to?`, answerKey: "83 percent", quote: "Within a week the hit rate climbed from 61 to 83 percent", kind: "recall" },
+        { question: `In ${input.title}, what was cached and what was the fix?`, answerKey: "pages; keys", quote: "the same page was stored under 1,400 different keys.", kind: "explain" },
+      ],
+      blind: (q) => (q.includes("keys") ? "Around 1,400 keys." : "Maybe 70 percent?"),
+      judge: ({ blindAnswer }) => (blindAnswer.includes("1,400") ? 0.91 : 0.04),
+    };
+    const { done } = await run([text("A"), text("B"), text("C")], script);
+    const hidden = publicPaper(done, Date.now()).drafts;
+    expect(hidden).toHaveLength(9);
+    const struck = hidden.find((d) => d.state === "struckBlind")!;
+    expect(struck).toMatchObject({ onPaper: false, probability: 0.91, blindAnswer: "Around 1,400 keys." });
+    expect(struck.quote).toBeUndefined();
+    const kept = hidden.find((d) => d.state === "accepted" && d.onPaper)!;
+    expect(kept).toMatchObject({ probability: 0.04 });
+    expect(kept.blindAnswer).toBeUndefined();
+    expect(kept.quote).toBeUndefined();
+    expect(hidden.find((d) => d.state === "rejectedShape")!.reason).toMatch(/two/);
+    expect(JSON.stringify(hidden)).not.toMatch(/answerKey|83 percent"|Maybe 70/);
+
+    const shown = publicPaper({ ...done, publicLinks: true }, Date.now()).drafts;
+    expect(shown.find((d) => d.state === "struckBlind")!.quote).toBe("the same page was stored under 1,400 different keys.");
+    expect(shown.filter((d) => d.state === "accepted").every((d) => d.quote === undefined && d.blindAnswer === undefined)).toBe(true);
+  });
+
   it("selects at most eight, one per source first", async () => {
     const sources = Array.from({ length: 10 }, (_, i) => text(`S${i}`));
     const script: Script = {
