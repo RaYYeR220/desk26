@@ -35,7 +35,8 @@ const DRAFT_OUT_TOKENS = 380;
 const CHARS_PER_TOKEN = 3.8;
 const BLIND = { inTok: 90, outTok: 50 };
 const JUDGE = { inTok: 310, outTok: 0 };
-export const MARK_ESTIMATE = creditsFor("gpt-6-luna", 320, 0);
+// Marking asks three checks in one Decisions call; each reads the answer, so ~970 tokens in.
+export const MARK_ESTIMATE = creditsFor("gpt-6-luna", 1000, 0);
 
 /** Credits one paper is expected to cost before it starts (two candidates per source, each read through a window of `window` chars). */
 export function estimatePaper(sources: { basis: Basis; chars: number }[], window = WINDOW_CHARS): number {

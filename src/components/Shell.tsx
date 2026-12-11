@@ -33,7 +33,7 @@ export function Footer() {
         <span>Desk 26 · the exam of everything you read in 2026</span>
         <nav aria-label="Footer">
           <Link href={`/p/${NETLIFY}`}>Netlify's 2026 exam</Link>
-          <a href="#">Source</a>
+          <a href="https://github.com/RaYYeR220/desk26" rel="noopener noreferrer">Source</a>
           <span>Set on Netlify AI Gateway</span>
         </nav>
       </div>

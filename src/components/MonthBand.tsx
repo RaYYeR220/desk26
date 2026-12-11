@@ -436,12 +436,14 @@ function HeroQuestion({
   const words = blind.split(" ");
   const typed = play && Number.isFinite(play.words) ? words.slice(0, play.words).join(" ") : blind;
   const quote = row.quote ? (full ? plain(row.quote) : clip(plain(row.quote), fit)) : "";
+  // An earlier row, folded to make room: its question on one line on short screens, two on tall ones.
+  const compactFit = fit > 140 ? Math.floor((fit * 2) / 3) : Math.floor(fit / 2) - 8;
   const cls = [`hrow`, struck ? "struck" : "kept", `ph${phase}`, compact ? "compact" : "", final ? "final" : ""].join(" ");
   return (
     <li className={cls}>
-      <div className="hcompact mono" aria-hidden="true">
+      <div className="hcompact" aria-hidden="true">
         <Glyph kind={struck ? "struck" : "kept"} label={false} />
-        {struck ? `struck · p ${p2(row.probability)}` : `kept · question ${row.n} on the paper`}
+        <span className={struck ? "s" : ""}>{clip(row.question, compactFit)}</span>
       </div>
       <div className="hk mono">{struck ? `${row.kind} · drafted, then tried blind` : `${row.kind} · question ${row.n} on the paper`}</div>
       <p className="hq">

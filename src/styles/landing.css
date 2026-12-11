@@ -6,7 +6,7 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  --bandH: clamp(296px, 34vh, 470px);
+  --bandH: clamp(300px, 36vh, 480px);
 }
 .hero-body {
   flex: 1;
@@ -19,7 +19,7 @@
   text-align: center;
 }
 .head h1 {
-  font-size: clamp(46px, min(6.1vw, 9.4vh), 124px);
+  font-size: clamp(46px, min(6.1vw, 9vh), 124px);
   max-width: 13em;
   margin: 0 auto;
 }
