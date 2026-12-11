@@ -36,10 +36,10 @@ export interface LedgerEntry extends Usage {
   estimated?: boolean;
 }
 
-// Token budgets the estimate assumes per call (generous on purpose).
-const DRAFT_PROMPT_TOKENS = 1000;
-const DRAFT_OUT_TOKENS = 420;
-const CHARS_PER_TOKEN = 3.6;
+// Token budgets the estimate assumes per call, from measured calls (rounded up).
+const DRAFT_PROMPT_TOKENS = 1400;
+const DRAFT_OUT_TOKENS = 450;
+const CHARS_PER_TOKEN = 3.8;
 const BLIND = { inTok: 140, outTok: 120 };
 const JUDGE = { inTok: 240, outTok: 0 };
 export const MARK_ESTIMATE = creditsFor("gpt-6-luna", 320, 0);

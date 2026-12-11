@@ -13,7 +13,7 @@ const localDev = env("NETLIFY_DEV") === "true";
 
 // Local `netlify dev` can't reach AI Gateway on this plan, so it runs the scripted board.
 const scripted = localDev || env("BOARD") === "scripted";
-const board: Board = scripted ? new ScriptedBoard() : new GatewayBoard({ blindReasoning: env("BLIND_REASONING", "minimal") });
+const board: Board = scripted ? new ScriptedBoard() : new GatewayBoard({ blindReasoning: env("BLIND_REASONING", "none") });
 
 const salt = env("VISITOR_SALT");
 if (!localDev && salt.length < 16) throw new Error("VISITOR_SALT must be set (16+ characters) outside local development.");

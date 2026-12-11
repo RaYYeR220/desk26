@@ -1,0 +1,10 @@
+import { client, describeEvent } from "./scripts/client.ts";
+const [base, ...urls] = process.argv.slice(2);
+const { call, follow } = client(base);
+const preview = await call("POST", "/sources/preview", { origin: "links", content: urls.join("\n") });
+const { paperId, estimateCredits } = await call("POST", "/papers", { title: "Pilot", sources: preview.sources });
+console.log("paper", paperId, "estimate", estimateCredits);
+const t0 = Date.now();
+await follow(paperId, (e) => console.log(String(e.seq).padStart(3), describeEvent(e)));
+console.log("secs", (Date.now() - t0) / 1000);
+console.log("budget", await call("GET", "/budget"));
