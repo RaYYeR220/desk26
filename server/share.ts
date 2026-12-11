@@ -1,4 +1,4 @@
-import type { PaperSource } from "./types.ts";
+import type { PaperEvent, PaperSource } from "./types.ts";
 
 /** A link's site, e.g. `danluu.com`: what others may see of a link someone read. */
 export function siteOf(url?: string): string | undefined {
@@ -8,6 +8,14 @@ export function siteOf(url?: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** Events as stored by older builds carried an unread link's full url; send only its site. */
+export function publicEvent(e: PaperEvent): PaperEvent {
+  if (e.type !== "source.unreadable" || !("url" in e)) return e;
+  const { url, ...rest } = e as Extract<PaperEvent, { type: "source.unreadable" }> & { url?: string };
+  const site = siteOf(url);
+  return { ...rest, site, title: rest.title.includes("/") ? (site ?? "a link") : rest.title };
 }
 
 /**

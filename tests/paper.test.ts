@@ -4,6 +4,7 @@ import type { ReadResult } from "../server/extract.ts";
 import { MemoryKV } from "../server/kv.ts";
 import { newPaper, publicPaper, setPaper, type SourceInput } from "../server/paper.ts";
 import { EventBus, PaperStore } from "../server/papers.ts";
+import { publicEvent } from "../server/share.ts";
 import { ScriptedBoard, type Script } from "../server/scripted.ts";
 import type { PaperEvent } from "../server/types.ts";
 
@@ -119,6 +120,13 @@ describe("setting a paper", () => {
     expect(longSrc.chars).toBe(long.length);
     expect(longSrc.text!.length).toBeLessThanOrEqual(5000);
     expect(done.stats).toMatchObject({ read: 3, unreadable: 1 });
+  });
+
+  it("strips the full link from unreadable events stored by older builds", () => {
+    const legacy = { seq: 19, at: 1, type: "source.unreadable", sourceId: "s6", title: "nytimes.com/2026/01/01/technology/ai.html", url: "https://www.nytimes.com/2026/01/01/technology/ai.html", reason: "page not found (404)" } as unknown as PaperEvent;
+    const out = publicEvent(legacy);
+    expect(JSON.stringify(out)).not.toContain("technology");
+    expect(out).toMatchObject({ site: "nytimes.com", title: "nytimes.com", reason: "page not found (404)" });
   });
 
   it("rejects two-part questions before checking them, with an honest event", async () => {

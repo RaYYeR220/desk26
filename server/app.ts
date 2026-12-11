@@ -11,7 +11,7 @@ import { Limits } from "./limits.ts";
 import { classRow, classStats, markAnswer, resitPick, transcriptFrom } from "./marking.ts";
 import { EventLog, newPaper, publicPaper, setPaper } from "./paper.ts";
 import { EventBus, PaperStore } from "./papers.ts";
-import { siteOf } from "./share.ts";
+import { publicEvent, siteOf } from "./share.ts";
 import { SittingStore } from "./sittings.ts";
 import { buildPreview, MAX_SOURCES, PreviewError } from "./sources/index.ts";
 import type { Candidate, Mark, Paper, PaperEvent, Sitting, Transcript } from "./types.ts";
@@ -206,7 +206,7 @@ export function createApp(deps: AppDeps) {
           const e = pending.get(after + 1)!;
           pending.delete(after + 1);
           after = e.seq;
-          await stream.writeSSE({ id: String(e.seq), event: e.type, data: JSON.stringify(e) });
+          await stream.writeSSE({ id: String(e.seq), event: e.type, data: JSON.stringify(paper.publicLinks ? e : publicEvent(e)) });
           if (TERMINAL.has(e.type)) done = true;
         }
         for (const k of pending.keys()) if (k <= after) pending.delete(k);
