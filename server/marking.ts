@@ -44,6 +44,7 @@ export async function markAnswer(
       choice: r.verdict,
       probabilities: r.probabilities,
       confidence: r.confidence,
+      ...(r.checks ? { checks: r.checks } : {}),
       answer: text,
       dontRemember: false,
       at: opts.now(),

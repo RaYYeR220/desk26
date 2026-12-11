@@ -168,6 +168,8 @@ export interface Mark {
   /** Probabilities per verdict from the marker; empty for "don't remember". */
   probabilities: Partial<Record<Verdict, number>>;
   confidence: number | null;
+  /** The marker's yes/no checks behind the verdict (see marking.ts). */
+  checks?: Record<string, number>;
   answer: string | null;
   dontRemember: boolean;
   at: number;

@@ -28,8 +28,13 @@ export interface MarkResult {
   verdict: Verdict;
   probabilities: Partial<Record<Verdict, number>>;
   confidence: number | null;
+  /** Yes/no checks the marker answered alongside its verdict, as probabilities. */
+  checks?: Record<string, number>;
   usage: Usage;
 }
+
+/** Which marking setup produced a verdict, so eval results say what they measured. */
+export const MARKER = "choice-v1";
 
 export class Refusal extends Error {}
 

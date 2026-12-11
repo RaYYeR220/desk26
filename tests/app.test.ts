@@ -212,6 +212,22 @@ describe("api", () => {
     expect((await call("POST", "/papers/netlify-2026/sittings", {})).status).toBe(201);
   });
 
+  it("marks eval cases against a set paper only with the seed token, and books them on the ledger", async () => {
+    const { call, settle, kv } = setup();
+    const { paperId } = (await call("POST", "/papers", { sources: notes(3) }, { "x-desk26-seed": SEED })).json;
+    await settle();
+    const qid = (await call("GET", `/papers/${paperId}`)).json.questions[0].id;
+    const body = { paperId, questionId: qid, answer: "The first thing to remember is that the topic0 cache held 1,400 copies of one page." };
+    expect((await call("POST", "/eval/mark", body)).status).toBe(403);
+    const r = await call("POST", "/eval/mark", body, { "x-desk26-seed": SEED });
+    expect(r.status).toBe(200);
+    expect(r.json).toMatchObject({ marker: expect.any(String), verdict: expect.stringMatching(/kept|partly|faded/), probabilities: expect.any(Object) });
+    expect((await call("POST", "/eval/mark", { ...body, questionId: "q999" }, { "x-desk26-seed": SEED })).status).toBe(404);
+    const ledger = await kv.list("ledger/");
+    const purposes = await Promise.all(ledger.map((k) => kv.get<{ purpose: string }>(k)));
+    expect(purposes.filter((x) => x?.purpose === "eval")).toHaveLength(1);
+  });
+
   it("reports a marker failure honestly instead of making up a verdict", async () => {
     const { call, settle } = setup({}, { mark: () => new Promise(() => {}) });
     const { paperId } = (await call("POST", "/papers", { sources: notes(3) })).json;

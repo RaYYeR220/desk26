@@ -2,8 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
 import { z } from "zod";
-import type { Board } from "./board.ts";
-import { Budget, BudgetClosed, estimatePaper, MARK_ESTIMATE } from "./budget.ts";
+import { MARKER, type Board } from "./board.ts";
+import { Budget, BudgetClosed, creditsFor, estimatePaper, MARK_ESTIMATE } from "./budget.ts";
 import type { ReadResult } from "./extract.ts";
 import { checkUrl } from "./fetch.ts";
 import type { KV } from "./kv.ts";
@@ -254,6 +254,40 @@ export function createApp(deps: AppDeps) {
     await papers.put(paper);
     await papers.setAlias(parsed.data.alias, paper.id);
     return c.json(publicPaper(paper, now(), { links: true }));
+  });
+
+  /**
+   * Seed only: marks an answer to one of a set paper's questions without a sitting, so the
+   * marker can be checked against pre-registered cases (scripts/eval-marking.ts). Every call
+   * is on the ledger like any other.
+   */
+  app.post("/eval/mark", async (c) => {
+    if (!isSeed(c.req.raw)) return c.json({ error: "forbidden" }, 403);
+    const parsed = z
+      .object({ paperId: z.string().max(64), questionId: z.string().max(20), answer: z.string().min(1).max(2000) })
+      .safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: "invalid" }, 400);
+    const s = await services();
+    const paper = await s.papers.get(parsed.data.paperId);
+    const cand = paper?.candidates.find((x) => x.id === parsed.data.questionId);
+    if (!paper || !cand) return c.json({ error: "not-found", message: "No such question on that paper." }, 404);
+    let release: () => Promise<void>;
+    try {
+      release = await s.budget.hold(`eval-${randomId()}`, MARK_ESTIMATE * 2, "mark");
+    } catch (e) {
+      if (e instanceof BudgetClosed) return c.json(CLOSED_MARKING, 409);
+      throw e;
+    }
+    try {
+      const r = await markAnswer(deps.board, cand, parsed.data.answer, { now, timeoutMs: markTimeout });
+      if (r.usage) await s.budget.record(r.usage, "eval", paper.id);
+      const { verdict, choice, probabilities, confidence, checks } = r.mark;
+      return c.json({ marker: MARKER, verdict, choice, probabilities, confidence, checks, credits: r.usage ? creditsFor(r.usage.model, r.usage.inTok, r.usage.outTok) : 0 });
+    } catch (e) {
+      return c.json({ error: "marking-failed", message: "The marker didn't answer in time.", detail: errorText(e) }, 502);
+    } finally {
+      await release();
+    }
   });
 
   app.get("/papers/:id/class", async (c) => {
