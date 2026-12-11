@@ -1,0 +1,369 @@
+.newp .notice.closed {
+  margin-top: 28px;
+  max-width: 760px;
+}
+.newp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 44px;
+  align-items: start;
+}
+
+/* importer */
+.importer {
+  padding: 6px 0 0;
+  overflow: hidden;
+}
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 46px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.tabs button:hover {
+  color: var(--ink);
+}
+.tabs button.on {
+  color: var(--ink);
+}
+.tabs button.on::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--amber);
+}
+.tab-n {
+  font-size: 11px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tabpanel {
+  padding: 22px 24px 24px;
+}
+.hint {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 38em;
+}
+.paste {
+  margin-top: 16px;
+  min-height: 190px;
+  resize: vertical;
+  font: 400 14px/1.6 var(--mono);
+}
+.drop {
+  margin-top: 16px;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r);
+  background: rgb(0 0 0 / 0.14);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.drop b {
+  font-weight: 500;
+  font-size: 17px;
+}
+.drop span {
+  font-size: 13.5px;
+  max-width: 30em;
+}
+.drop.over,
+.drop:hover {
+  border-color: var(--amber);
+  background: rgb(255 178 56 / 0.04);
+}
+.drop.has {
+  border-style: solid;
+  border-color: var(--amber-line);
+}
+.drop:focus-within {
+  outline: 2px solid var(--amber-l);
+  outline-offset: 2px;
+}
+.add-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.add-row .mono {
+  font-size: 11.5px;
+}
+.tabpanel .notice {
+  margin-top: 16px;
+}
+.pnotes {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--ink-2);
+  display: grid;
+  gap: 4px;
+}
+.pnotes li::before {
+  content: "· ";
+  color: var(--amber);
+}
+
+/* your reading */
+.reading {
+  position: sticky;
+  top: 20px;
+}
+.reading-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.reading-h h2 {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.count {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.count.full {
+  color: var(--amber-l);
+}
+.empty {
+  padding: 22px 0 6px;
+  font-size: 14.5px;
+  color: var(--ink-3);
+}
+.empty ul {
+  margin-top: 18px;
+  display: grid;
+  gap: 8px;
+}
+.empty li {
+  height: 46px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-s);
+}
+.srcs {
+  display: grid;
+  max-height: min(52vh, 520px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+.srcs li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.srcs label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+.srcs input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.box {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 5px;
+  position: relative;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.srcs li.on .box {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+.srcs li.on .box::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 5px;
+  height: 10px;
+  border: solid #2a1006;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.srcs input:focus-visible + .box {
+  outline: 2px solid var(--amber-l);
+  outline-offset: 2px;
+}
+.srcs li.full label {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.src-t {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.src-t .a {
+  color: var(--ink-2);
+}
+.src-t .m {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.src-t .mem {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--amber-l);
+}
+.rm {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-3);
+  font-size: 20px;
+  line-height: 1;
+}
+.rm:hover {
+  color: var(--ink);
+  background: var(--card-2);
+}
+.small {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.setbox {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.privacy {
+  margin-top: 12px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.meter {
+  margin-top: 16px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.meter b {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.meter .ok {
+  color: var(--amber-l);
+}
+.meter .shut {
+  color: var(--ink);
+}
+.meter-bar {
+  position: relative;
+  display: block;
+  height: 3px;
+  margin-top: 9px;
+  border-radius: 3px;
+  background: var(--card-2);
+  overflow: hidden;
+}
+.meter-bar i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--ink-3);
+  border-radius: 3px;
+}
+.meter-bar i.next {
+  background: var(--amber);
+}
+.setbox .notice {
+  margin-top: 14px;
+}
+.set {
+  margin-top: 18px;
+  width: 100%;
+}
+
+@media (max-width: 980px) {
+  .newp-grid {
+    grid-template-columns: 1fr;
+  }
+  .reading {
+    position: static;
+  }
+  .srcs {
+    max-height: none;
+  }
+}
+@media (max-width: 760px) {
+  .tabpanel {
+    padding: 18px 16px 20px;
+  }
+  .tabs {
+    padding: 0 4px;
+  }
+  .tabs button {
+    padding: 0 10px;
+    font-size: 14.5px;
+  }
+}
