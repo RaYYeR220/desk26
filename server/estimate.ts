@@ -28,23 +28,44 @@ export const WINDOW_CHARS = 5000;
 export const WINDOW_CHARS_MANY = 3500;
 export const windowFor = (sources: number) => (sources > 6 ? WINDOW_CHARS_MANY : WINDOW_CHARS);
 
+/**
+ * How many questions the writer drafts per source. Short papers have few sources, so each one
+ * drafts a spare; long papers have plenty to choose from and stay inside their cost with two.
+ */
+export const draftsFor = (sources: number) => (sources <= 5 ? 3 : 2);
+/** Below this many questions a paper isn't worth sitting. */
+export const MIN_QUESTIONS = 3;
+
 // Token budgets the estimate assumes per call, from the ledger of real papers (avg draft:
-// ~1,320 prompt tokens + the text, 350-440 out; blind 81 in / 39 out; judge 300 in), rounded up.
+// ~1,320 prompt tokens + the text and ~324 out for two questions; blind 81 in / 39 out;
+// judge 300 in), rounded up. A rewrite of a two-part draft reads only the draft itself.
 const DRAFT_PROMPT_TOKENS = 1350;
-const DRAFT_OUT_TOKENS = 380;
+const DRAFT_OUT_TOKENS: Record<number, number> = { 2: 340, 3: 520 };
 const CHARS_PER_TOKEN = 3.8;
 const BLIND = { inTok: 90, outTok: 50 };
 const JUDGE = { inTok: 310, outTok: 0 };
+const REWRITE = { inTok: 240, outTok: 50 };
+/** Rewrites to expect per draft: about a quarter of drafts come back as two questions joined. */
+const REWRITES_PER_DRAFT = 0.25;
 // Marking asks three checks in one Decisions call; each reads the answer, so ~970 tokens in.
 export const MARK_ESTIMATE = creditsFor("gpt-6-luna", 1000, 0);
 
-/** Credits one paper is expected to cost before it starts (two candidates per source, each read through a window of `window` chars). */
+/**
+ * Credits one paper is expected to cost before it starts: per source one writer call, the
+ * expected rewrites and two blind tests (a blind answer and a judgement each); a short paper
+ * also allows for blind-testing its held drafts if too few questions survive.
+ */
 export function estimatePaper(sources: { basis: Basis; chars: number }[], window = WINDOW_CHARS): number {
+  const per = draftsFor(sources.length);
+  const pair = creditsFor("gpt-6-luna", BLIND.inTok, BLIND.outTok) + creditsFor("gpt-6-luna", JUDGE.inTok, JUDGE.outTok);
+  const rewrite = creditsFor("claude-haiku-5-5", REWRITE.inTok, REWRITE.outTok);
   let total = 0;
   for (const s of sources) {
     const textTokens = s.basis === "memory" ? 0 : Math.ceil(Math.min(s.chars || window, window) / CHARS_PER_TOKEN);
-    total += creditsFor("claude-haiku-5-5", DRAFT_PROMPT_TOKENS + textTokens, DRAFT_OUT_TOKENS);
-    if (s.basis !== "memory") total += 2 * (creditsFor("gpt-6-luna", BLIND.inTok, BLIND.outTok) + creditsFor("gpt-6-luna", JUDGE.inTok, JUDGE.outTok));
+    total += creditsFor("claude-haiku-5-5", DRAFT_PROMPT_TOKENS + textTokens, DRAFT_OUT_TOKENS[per]);
+    total += per * REWRITES_PER_DRAFT * rewrite;
+    if (s.basis !== "memory") total += 2 * pair;
   }
+  if (per > 2 && sources.some((s) => s.basis !== "memory")) total += MIN_QUESTIONS * pair;
   return total;
 }

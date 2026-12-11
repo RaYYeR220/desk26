@@ -84,6 +84,13 @@ describe("budget ledger", () => {
     expect(estimatePaper([{ basis: "memory", chars: 0 }])).toBeLessThan(est(1, 5000));
   });
 
+  it("holds more per source on a short paper, which drafts three and may test its reserve", () => {
+    const per = (n: number) => estimatePaper(Array.from({ length: n }, () => ({ basis: "text" as const, chars: 20000 }))) / n;
+    expect(per(3)).toBeGreaterThan(per(6));
+    expect(estimatePaper(Array.from({ length: 5 }, () => ({ basis: "text" as const, chars: 20000 })))).toBeLessThanOrEqual(0.8);
+    expect(estimatePaper(Array.from({ length: 8 }, () => ({ basis: "text" as const, chars: 20000 })), 3500)).toBeLessThanOrEqual(0.8);
+  });
+
   it("sums this month's entries from their keys and ignores other months", async () => {
     const kv = new MemoryKV();
     const budget = new Budget(kv, { cap: 25, reserveForMarking: 2, now });

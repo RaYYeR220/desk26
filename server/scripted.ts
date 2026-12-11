@@ -8,6 +8,7 @@ export interface Script {
   draft?: Step<WriterInput, Draft[]>;
   blind?: Step<string, string>;
   judge?: Step<{ question: string; answerKey: string; blindAnswer: string }, number>;
+  rewrite?: Step<{ question: string; answerKey: string; quote: string }, { question: string; answerKey: string }>;
   mark?: Step<{ question: string; answerKey: string; quote: string | null; answer: string }, Omit<MarkResult, "usage">>;
 }
 
@@ -36,7 +37,7 @@ export function overlapVerdict(answer: string, key: string): Omit<MarkResult, "u
  * answers blind with a shrug and marks by word overlap; tests override any step.
  */
 export class ScriptedBoard implements Board {
-  calls = { draft: 0, blind: 0, judge: 0, mark: 0 };
+  calls = { draft: 0, blind: 0, judge: 0, mark: 0, rewrite: 0 };
   private script: Script;
 
   constructor(script: Script = {}) {
@@ -64,6 +65,14 @@ export class ScriptedBoard implements Board {
     return { probability, usage: usage(230, 0) };
   }
 
+  async rewrite(x: { question: string; answerKey: string; quote: string }, signal: AbortSignal) {
+    this.calls.rewrite++;
+    signal.throwIfAborted();
+    // Offline: keep the first half of the joined question.
+    const r = this.script.rewrite ? await this.script.rewrite(x) : { question: `${x.question.split(/,?\s+and\s+/i)[0].replace(/\?$/, "")}?`, answerKey: x.answerKey };
+    return { ...r, usage: usage(200, 40) };
+  }
+
   async mark(x: { question: string; answerKey: string; quote: string | null; answer: string }, signal: AbortSignal): Promise<MarkResult> {
     this.calls.mark++;
     signal.throwIfAborted();
@@ -79,7 +88,7 @@ function defaultDrafts(input: WriterInput): Draft[] {
     ];
   }
   const s = sentences(input.text ?? "");
-  return s.slice(0, 2).map((line, i) => {
+  return s.slice(0, input.count).map((line, i) => {
     const lead = line.split(/\s+/).slice(0, 5).join(" ");
     return {
       question: `What does the piece go on to say after "${lead}…"?`,

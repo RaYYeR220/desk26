@@ -44,7 +44,8 @@ export interface Draft {
   kind: QuestionKind;
 }
 
-export type CandidateState = "drafted" | "rejectedShape" | "quoteMissing" | "struckBlind" | "accepted" | "dropped";
+/** `held`: a valid draft kept in reserve, blind-tested only if the paper would otherwise be too short. */
+export type CandidateState = "drafted" | "rejectedShape" | "quoteMissing" | "struckBlind" | "accepted" | "dropped" | "held";
 
 export interface Candidate extends Draft {
   id: string;
@@ -55,6 +56,8 @@ export interface Candidate extends Draft {
   blindAnswer?: string;
   blindProbability?: number;
   reason?: string;
+  /** The writer's two-part draft, when this question is its one-question rewrite. */
+  repairedFrom?: string;
 }
 
 export interface PaperSource {
@@ -83,6 +86,10 @@ export interface PaperStats {
   dropped: number;
   selected: number;
   credits: number;
+  /** Two-part drafts rewritten as one question (absent on papers set before rewrites). */
+  repaired?: number;
+  /** Valid drafts held in reserve and never needed. */
+  held?: number;
 }
 
 export interface Paper {
@@ -135,6 +142,8 @@ export interface PublicDraft {
   blindAnswer?: string;
   quote?: string;
   reason?: string;
+  /** Rewritten from a two-part draft into one question. */
+  repaired?: boolean;
 }
 
 export interface PaperEventBase {
@@ -149,6 +158,8 @@ export type PaperEventBody =
   | { type: "source.failed"; sourceId: string; title: string; reason: string; detail?: string }
   | { type: "question.drafted"; questionId: string; sourceId: string; kind: QuestionKind; question: string }
   | { type: "question.rejectedShape"; questionId: string; sourceId: string; reason: string }
+  | { type: "question.repaired"; questionId: string; sourceId: string; question: string; reason: string }
+  | { type: "question.held"; questionId: string; sourceId: string }
   | { type: "question.quoteMissing"; questionId: string; sourceId: string }
   | { type: "question.struckBlind"; questionId: string; sourceId: string; blindAnswer: string; probability: number }
   | { type: "question.accepted"; questionId: string; sourceId: string; probability: number | null; check: Candidate["check"] }

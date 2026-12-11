@@ -102,6 +102,18 @@ describe("the board, live", () => {
     expect(droppedReason(b.sources[0].rows[1])).toBe("asked two things at once");
   });
 
+  it("shows a rewritten question and a held one", () => {
+    const more = [
+      ...events,
+      ev(8, { type: "question.drafted", questionId: "q3", sourceId: "s1", kind: "recall", question: "What changed, and when?" }),
+      ev(9, { type: "question.repaired", questionId: "q3", sourceId: "s1", question: "What changed?", reason: 'joins two questions with "and"' }),
+      ev(10, { type: "question.held", questionId: "q3", sourceId: "s1" }),
+    ];
+    const b = more.reduce(applyEvent, emptyBoard(paper));
+    expect(b.sources[0].rows[2]).toMatchObject({ question: "What changed?", repaired: true, state: "held" });
+    expect(b.counts.dropped).toBe(1);
+  });
+
   it("ignores events it has already seen, so a reconnect can replay safely", () => {
     const once = events.reduce(applyEvent, emptyBoard(paper));
     const twice = events.reduce(applyEvent, once);

@@ -1,5 +1,6 @@
 import type { Board } from "./board.ts";
 import { creditsFor, type Budget, type Usage } from "./budget.ts";
+import { draftsFor, MIN_QUESTIONS } from "./estimate.ts";
 import type { ReadResult } from "./extract.ts";
 import type { EventBus, PaperStore } from "./papers.ts";
 import { quoteFound } from "./quote.ts";
@@ -38,17 +39,20 @@ interface Timeouts {
   draft: number;
   blind: number;
   judge: number;
+  rewrite: number;
 }
 
-const TIMEOUTS: Timeouts = { read: 10_000, draft: 45_000, blind: 25_000, judge: 20_000 };
-/** A paper with fewer questions than this isn't worth sitting. */
-export const MIN_QUESTIONS = 3;
+const TIMEOUTS: Timeouts = { read: 10_000, draft: 45_000, blind: 25_000, judge: 20_000, rewrite: 20_000 };
+export { MIN_QUESTIONS };
+/** At most this many drafts per source go to the blind test at first; the rest are held in reserve. */
+const TESTED_PER_SOURCE = 2;
 
 /** What a timed-out call is assumed to have cost: we can't know if it was billed, so we assume it was. */
 const TIMEOUT_USAGE: Record<string, Usage> = {
   draft: { model: "claude-haiku-5-5", inTok: 2500, outTok: 700 },
   blind: { model: "gpt-6-luna", inTok: 150, outTok: 400 },
   judge: { model: "gpt-6-luna", inTok: 260, outTok: 0 },
+  rewrite: { model: "claude-haiku-5-5", inTok: 300, outTok: 150 },
 };
 
 const emptyStats = (sources: number): PaperStats => ({
@@ -63,6 +67,8 @@ const emptyStats = (sources: number): PaperStats => ({
   dropped: 0,
   selected: 0,
   credits: 0,
+  repaired: 0,
+  held: 0,
 });
 
 export function newPaper(input: { id: string; title: string; sources: SourceInput[] }, now: number): Paper {
@@ -126,6 +132,7 @@ export function publicDrafts(paper: Paper, opts: { links: boolean }): PublicDraf
         if (opts.links && c.quote) d.quote = c.quote;
       }
       if (c.reason && (c.state === "rejectedShape" || c.state === "dropped")) d.reason = c.reason;
+      if (c.repairedFrom) d.repaired = true;
       return d;
     });
 }
@@ -204,9 +211,11 @@ export class EventLog {
 }
 
 /**
- * Sets a paper: reads each source, has the writer draft two candidates, drops any whose
- * quote isn't really in the text, has a model from another provider answer each one blind
- * and strikes the ones it gets right, then picks the final paper. Every step is an event.
+ * Sets a paper: reads each source, has the writer draft two or three candidates, drops any
+ * whose quote isn't really in the text, rewrites two-part ones as a single question, has a
+ * model from another provider answer up to two per source blind and strikes the ones it gets
+ * right, falls back on the held drafts if too few survive, then picks the final paper. Every
+ * step is an event.
  */
 export async function setPaper(paper: Paper, deps: SetterDeps, release: () => Promise<void>, log?: EventLog): Promise<Paper> {
   const now = deps.now ?? Date.now;
@@ -232,34 +241,60 @@ export async function setPaper(paper: Paper, deps: SetterDeps, release: () => Pr
     }
   }
 
-  async function checkDraft(src: PaperSource, d: Draft): Promise<void> {
+  /**
+   * The checks with no model in them, in the cheaper order: a draft whose line isn't in the
+   * text is dropped (fixing it would mean reading the source again); a two-part draft gets one
+   * short rewrite that needs no source, and the rewrite must pass the same check. Returns the
+   * candidate if it's fit for the blind test.
+   */
+  async function screenDraft(src: PaperSource, d: Draft): Promise<Candidate | null> {
     const c: Candidate = { ...d, id: `q${++n}`, sourceId: src.id, state: "drafted", check: src.basis === "memory" ? "memory" : "read-checked" };
     paper.candidates.push(c);
     stats.drafted++;
     await events.emit({ type: "question.drafted", questionId: c.id, sourceId: src.id, kind: c.kind, question: c.question });
 
-    const shape = questionShape(c.question);
-    if (shape) {
-      c.state = "rejectedShape";
-      c.reason = shape;
-      stats.rejectedShape++;
-      await events.emit({ type: "question.rejectedShape", questionId: c.id, sourceId: src.id, reason: shape });
-      return;
+    if (src.basis === "memory") c.quote = "";
+    else if (!quoteFound(c.quote, src.text ?? "")) {
+      c.state = "quoteMissing";
+      stats.quoteMissing++;
+      await events.emit({ type: "question.quoteMissing", questionId: c.id, sourceId: src.id });
+      return null;
     }
+
+    const shape = questionShape(c.question);
+    if (!shape) return c;
+    const reject = async (reason: string) => {
+      c.state = "rejectedShape";
+      c.reason = reason;
+      stats.rejectedShape++;
+      await events.emit({ type: "question.rejectedShape", questionId: c.id, sourceId: src.id, reason });
+      return null;
+    };
+    let fixed: { question: string; answerKey: string };
+    try {
+      fixed = await call("rewrite", t.rewrite, "the rewrite", (signal) => deps.board.rewrite({ question: c.question, answerKey: c.answerKey, quote: c.quote }, signal));
+    } catch {
+      return reject(`${shape}; the rewrite didn't come back`);
+    }
+    const still = questionShape(fixed.question);
+    if (still || fixed.question.trim().length < 8) return reject(`${shape}, even after a rewrite`);
+    c.repairedFrom = c.question;
+    c.question = fixed.question.trim();
+    c.answerKey = fixed.answerKey.trim() || c.answerKey;
+    stats.repaired = (stats.repaired ?? 0) + 1;
+    await events.emit({ type: "question.repaired", questionId: c.id, sourceId: src.id, question: c.question, reason: shape });
+    return c;
+  }
+
+  /** The blind test: a model from another provider answers without the text; a right answer strikes the question. */
+  async function blindTest(src: PaperSource, c: Candidate): Promise<void> {
+    if (c.state === "held") stats.held = Math.max(0, (stats.held ?? 0) - 1);
     if (src.basis === "memory") {
       c.state = "accepted";
-      c.quote = "";
       stats.accepted++;
       await events.emit({ type: "question.accepted", questionId: c.id, sourceId: src.id, probability: null, check: "memory" });
       return;
     }
-    if (!quoteFound(c.quote, src.text ?? "")) {
-      c.state = "quoteMissing";
-      stats.quoteMissing++;
-      await events.emit({ type: "question.quoteMissing", questionId: c.id, sourceId: src.id });
-      return;
-    }
-
     const drop = async (reason: string, e: unknown) => {
       c.state = "dropped";
       c.reason = reason;
@@ -289,6 +324,14 @@ export async function setPaper(paper: Paper, deps: SetterDeps, release: () => Pr
     }
   }
 
+  /** Two of the fit drafts go to the blind test, of different kinds when possible; the rest are held. */
+  function pickForTest(fit: Candidate[]): Candidate[] {
+    const first = fit[0];
+    if (!first) return [];
+    const second = fit.find((c) => c !== first && c.kind !== first.kind) ?? fit.find((c) => c !== first);
+    return [first, second].filter((c): c is Candidate => !!c).slice(0, TESTED_PER_SOURCE);
+  }
+
   async function processSource(src: PaperSource): Promise<void> {
     if (src.basis === "url") {
       let r: ReadResult;
@@ -315,7 +358,9 @@ export async function setPaper(paper: Paper, deps: SetterDeps, release: () => Pr
 
     let drafts: Draft[];
     try {
-      const r = await call("draft", t.draft, "the writer", (signal) => deps.board.draft({ title: src.title, author: src.author, text: src.text, basis: src.basis }, signal));
+      const r = await call("draft", t.draft, "the writer", (signal) =>
+        deps.board.draft({ title: src.title, author: src.author, text: src.text, basis: src.basis, count: draftsFor(paper.sources.length) }, signal),
+      );
       drafts = r.drafts;
     } catch (e) {
       src.status = "failed";
@@ -329,11 +374,34 @@ export async function setPaper(paper: Paper, deps: SetterDeps, release: () => Pr
       await events.emit({ type: "source.failed", sourceId: src.id, title: src.title, reason: src.reason });
       return;
     }
-    await Promise.all(drafts.map((d) => checkDraft(src, d)));
+    const fit = (await Promise.all(drafts.map((d) => screenDraft(src, d)))).filter((c): c is Candidate => !!c);
+    const testing = pickForTest(fit);
+    for (const c of fit.filter((x) => !testing.includes(x))) {
+      c.state = "held";
+      stats.held = (stats.held ?? 0) + 1;
+      await events.emit({ type: "question.held", questionId: c.id, sourceId: src.id });
+    }
+    await Promise.all(testing.map((c) => blindTest(src, c)));
+  }
+
+  /**
+   * A short paper doesn't fail while drafts are still held: blind-test them, the sources with
+   * the fewest questions first, until the paper has enough or the reserve runs out.
+   */
+  async function useReserve(min: number): Promise<void> {
+    for (;;) {
+      const accepted = paper.candidates.filter((c) => c.state === "accepted").length;
+      const held = paper.candidates.filter((c) => c.state === "held");
+      if (accepted >= min || !held.length) return;
+      const kept = (sid: string) => paper.candidates.filter((c) => c.sourceId === sid && c.state === "accepted").length;
+      const next = held.sort((a, b) => kept(a.sourceId) - kept(b.sourceId)).slice(0, min - accepted);
+      await Promise.all(next.map((c) => blindTest(paper.sources.find((s) => s.id === c.sourceId)!, c)));
+    }
   }
 
   try {
     await mapLimit(paper.sources, deps.concurrency ?? 3, (src) => processSource(src));
+    await useReserve(deps.minQuestions ?? MIN_QUESTIONS);
     paper.questionIds = selectQuestions(paper.candidates, paper.sources.map((s) => s.id), MAX_QUESTIONS);
     stats.selected = paper.questionIds.length;
     stats.credits = Math.round(stats.credits * 1e4) / 1e4;

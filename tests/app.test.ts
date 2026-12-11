@@ -62,7 +62,7 @@ describe("api", () => {
     const bad = await call("POST", "/sources/preview", { origin: "kindle", content: "hello" });
     expect(bad.status).toBe(400);
     expect(bad.json.message).toMatch(/Kindle/);
-    expect(board.calls).toEqual({ draft: 0, blind: 0, judge: 0, mark: 0 });
+    expect(board.calls).toEqual({ draft: 0, blind: 0, judge: 0, mark: 0, rewrite: 0 });
   });
 
   it("sets a paper, streams its events, and lets someone sit it through to a shareable transcript", async () => {

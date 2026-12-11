@@ -6,7 +6,7 @@ import { newPaper, publicPaper, setPaper, type SourceInput } from "../server/pap
 import { EventBus, PaperStore } from "../server/papers.ts";
 import { publicEvent } from "../server/share.ts";
 import { ScriptedBoard, type Script } from "../server/scripted.ts";
-import type { PaperEvent } from "../server/types.ts";
+import type { Draft, PaperEvent } from "../server/types.ts";
 
 const ARTICLE =
   "For most of last year our edge cache hit rate sat at 61 percent, and nobody could say why. " +
@@ -93,6 +93,7 @@ describe("setting a paper", () => {
       ],
       blind: (q) => (q.includes("keys") ? "Around 1,400 keys." : "Maybe 70 percent?"),
       judge: ({ blindAnswer }) => (blindAnswer.includes("1,400") ? 0.91 : 0.04),
+      rewrite: (x) => ({ question: x.question, answerKey: x.answerKey }),
     };
     const { done } = await run([text("A"), text("B"), text("C")], script);
     const hidden = publicPaper(done, Date.now()).drafts;
@@ -157,20 +158,118 @@ describe("setting a paper", () => {
     expect(out).toMatchObject({ site: "nytimes.com", title: "nytimes.com", reason: "page not found (404)" });
   });
 
-  it("rejects two-part questions before checking them, with an honest event", async () => {
+  it("rejects a two-part question the rewrite can't fix, with an honest event", async () => {
     const script: Script = {
       draft: (input) => [
         { question: `In ${input.title}, how many keys was one page stored under?`, answerKey: "1,400", quote: "the same page was stored under 1,400 different keys.", kind: "recall" },
         { question: `In ${input.title}, what was the hit rate, and how fast did it climb?`, answerKey: "83 percent within a week", quote: "Within a week the hit rate climbed from 61 to 83 percent", kind: "recall" },
       ],
+      rewrite: (x) => ({ question: x.question, answerKey: x.answerKey }),
       judge: () => 0.1,
     };
     const { done, seen, board } = await run([text("A"), text("B"), text("C")], script);
-    expect(done.stats).toMatchObject({ drafted: 6, rejectedShape: 3, accepted: 3 });
+    expect(done.stats).toMatchObject({ drafted: 6, rejectedShape: 3, repaired: 0, accepted: 3 });
     expect(seen.filter((e) => e.type === "question.rejectedShape")).toHaveLength(3);
     expect(seen.find((e) => e.type === "question.rejectedShape")).toMatchObject({ reason: expect.stringMatching(/two questions/) });
-    // rejected drafts never reach the examiner
+    // one rewrite each, and rejected drafts never reach the examiner
+    expect(board.calls.rewrite).toBe(3);
     expect(board.calls.blind).toBe(3);
+  });
+
+  it("rewrites a two-part draft as one question, re-checks it and carries on", async () => {
+    const script: Script = {
+      draft: (input) => [
+        { question: `In ${input.title}, what was the hit rate, and how fast did it climb?`, answerKey: "83 percent within a week", quote: "Within a week the hit rate climbed from 61 to 83 percent", kind: "recall" },
+      ],
+      rewrite: (x) => ({ question: x.question.replace(/, and how fast did it climb\?$/, "?"), answerKey: "83 percent" }),
+      judge: () => 0.1,
+    };
+    const { done, seen } = await run([text("A"), text("B"), text("C")], script);
+    expect(done.status).toBe("ready");
+    expect(done.stats).toMatchObject({ drafted: 3, repaired: 3, rejectedShape: 0, accepted: 3 });
+    const fixed = seen.find((e) => e.type === "question.repaired");
+    expect(fixed).toMatchObject({ question: "In A, what was the hit rate?", reason: expect.stringMatching(/two questions/) });
+    const c = done.candidates[0];
+    expect(c).toMatchObject({ question: "In A, what was the hit rate?", answerKey: "83 percent", repairedFrom: "In A, what was the hit rate, and how fast did it climb?" });
+    expect(publicPaper(done, Date.now()).drafts[0]).toMatchObject({ repaired: true });
+  });
+
+  it("drops a draft whose line isn't in the piece without trying to rewrite it", async () => {
+    const script: Script = {
+      draft: (input) => [
+        { question: `In ${input.title}, what was fixed, and when?`, answerKey: "keys", quote: "We normalised every cache key at the edge.", kind: "recall" },
+        ...(honestAndDoctored.draft!(input) as Draft[]).slice(0, 1),
+      ],
+      judge: () => 0.1,
+    };
+    const { done, board } = await run([text("A"), text("B"), text("C")], script);
+    expect(done.stats).toMatchObject({ quoteMissing: 3, repaired: 0, rejectedShape: 0 });
+    expect(board.calls.rewrite).toBe(0);
+  });
+
+  it("drafts three per source on a short paper, blind-tests two of different kinds and holds the third", async () => {
+    const three = (title: string) => [
+      { question: `In ${title}, how many keys was one page stored under?`, answerKey: "1,400", quote: "the same page was stored under 1,400 different keys.", kind: "recall" as const },
+      { question: `In ${title}, what was the hit rate at first?`, answerKey: "61 percent", quote: "For most of last year our edge cache hit rate sat at 61 percent, and nobody could say why.", kind: "recall" as const },
+      { question: `In ${title}, why was one page stored many times?`, answerKey: "the cache key included the full query string", quote: "Because the cache key included the full query string, the same page was stored under 1,400 different keys.", kind: "explain" as const },
+    ];
+    const asked: number[] = [];
+    const script: Script = {
+      draft: (input) => {
+        asked.push(input.count);
+        return three(input.title);
+      },
+      judge: () => 0.1,
+    };
+    const { done, seen, board } = await run([text("A"), text("B"), text("C")], script);
+    expect(asked).toEqual([3, 3, 3]);
+    expect(board.calls.blind).toBe(6);
+    expect(done.stats).toMatchObject({ drafted: 9, accepted: 6, held: 3 });
+    // the two tested from each source are of different kinds
+    for (const sid of ["s1", "s2", "s3"]) {
+      const tested = done.candidates.filter((c) => c.sourceId === sid && c.state === "accepted");
+      expect(new Set(tested.map((c) => c.kind)).size).toBe(2);
+    }
+    expect(seen.filter((e) => e.type === "question.held")).toHaveLength(3);
+    expect(publicPaper(done, Date.now()).drafts.filter((d) => d.state === "held")).toHaveLength(3);
+  });
+
+  it("asks for two per source on a long paper, so it stays inside its cost", async () => {
+    const asked: number[] = [];
+    const script: Script = { draft: (input) => (asked.push(input.count), honestAndDoctored.draft!(input)), judge: () => 0.1 };
+    await run(Array.from({ length: 6 }, (_, i) => text(`S${i}`)), script);
+    expect(new Set(asked)).toEqual(new Set([2]));
+  });
+
+  it("blind-tests the held questions before giving up on a short paper", async () => {
+    const three = (title: string) => [
+      { question: `In ${title}, how many keys was one page stored under?`, answerKey: "1,400", quote: "the same page was stored under 1,400 different keys.", kind: "recall" as const },
+      { question: `In ${title}, why was one page stored many times?`, answerKey: "the cache key included the full query string", quote: "Because the cache key included the full query string, the same page was stored under 1,400 different keys.", kind: "explain" as const },
+      { question: `In ${title}, what did the hit rate climb to?`, answerKey: "83 percent", quote: "Within a week the hit rate climbed from 61 to 83 percent", kind: "recall" as const },
+    ];
+    // the blind examiner gets the first two from every source right; only the held ones survive
+    const script: Script = { draft: (input) => three(input.title), blind: (q) => (q.includes("climb") ? "No idea." : "It's 1,400; the cache key included the full query string."), judge: ({ blindAnswer }) => (blindAnswer === "No idea." ? 0.05 : 0.95) };
+    const { done, seen, board } = await run([text("A"), text("B"), text("C")], script);
+    expect(done.status).toBe("ready");
+    expect(done.stats).toMatchObject({ struckBlind: 6, accepted: 3, held: 0 });
+    expect(board.calls.blind).toBe(9);
+    const order = seen.map((e) => e.type);
+    expect(order.lastIndexOf("question.held")).toBeLessThan(order.lastIndexOf("question.accepted"));
+  });
+
+  it("doesn't spend on held questions when the paper already has enough", async () => {
+    const script: Script = {
+      draft: (input) => [
+        ...(honestAndDoctored.draft!(input) as Draft[]).slice(0, 1),
+        { question: `In ${input.title}, what did the hit rate climb to?`, answerKey: "83 percent", quote: "Within a week the hit rate climbed from 61 to 83 percent", kind: "explain" },
+        { question: `In ${input.title}, what was the hit rate at first?`, answerKey: "61 percent", quote: "For most of last year our edge cache hit rate sat at 61 percent, and nobody could say why.", kind: "recall" },
+      ],
+      judge: () => 0.1,
+    };
+    const { done, board } = await run([text("A"), text("B")], script);
+    expect(done.status).toBe("ready");
+    expect(board.calls.blind).toBe(4);
+    expect(done.stats.held).toBe(2);
   });
 
   it("reads a shorter window of each source when a paper has more than six", async () => {

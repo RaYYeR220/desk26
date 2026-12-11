@@ -62,6 +62,10 @@ export function describeEvent(e: PaperEvent): string {
       return `drafted ${e.questionId} [${e.kind}] ${e.question}`;
     case "question.rejectedShape":
       return `  two-part, rejected ${e.questionId}: ${e.reason}`;
+    case "question.repaired":
+      return `  rewritten ${e.questionId} as one question: ${e.question}`;
+    case "question.held":
+      return `  held in reserve ${e.questionId}`;
     case "question.quoteMissing":
       return `  quote missing ${e.questionId}`;
     case "question.struckBlind":
