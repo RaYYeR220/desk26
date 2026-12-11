@@ -23,7 +23,7 @@ The gateway is chosen in `netlify/server/index.ts`. Every call's tokens and cost
 
 - Every number and question on the landing comes from the run that set Netlify's paper through the gateway (16 drafted, 3 dropped by the no-model checks, 5 struck, 8 on the paper, 0.68 credits). The page reads them from the live API, with a build-time copy of the same response for first paint ([`scripts/snapshot-netlify.ts`](scripts/snapshot-netlify.ts)).
 - The twelve cards are real Netlify posts and changelog entries from 2026, linked to netlify.com.
-- The marker was checked against 28 answers written down before tuning; the results files are in [`eval/`](eval/) and the tables in the [README](README.md#how-marking-is-checked) are generated from them.
+- The marker was checked against 28 answers written down before tuning; the results files are in [`eval/`](eval/) and the tables in the [README](README.md#how-marking-is-checked) are generated from them. The cases file, [`eval/marking-cases.json`](eval/marking-cases.json), contains answers to Netlify's 2026 exam: sit it first.
 
 ## Limits
 

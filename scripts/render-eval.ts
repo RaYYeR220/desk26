@@ -1,10 +1,12 @@
 // Rewrites the README's generated blocks from data, so no figure in them is typed by hand:
 // - the opening figure, from Netlify's 2026 paper (src/data/netlify-2026.json)
-// - the marking eval tables, from the first and the latest full run in eval/
+// - the marking eval tables: the first full run in eval/ and the latest run of the marker
+//   the app ships (MARKER in server/board.ts), plus a line for every full run
 //
 //   node scripts/render-eval.ts
 
 import { readdir, readFile, writeFile } from "node:fs/promises";
+import { MARKER } from "../server/board.ts";
 import type { Summary } from "./eval-summary.ts";
 
 interface Run {
@@ -22,7 +24,9 @@ for (const f of files) runs.push({ file: `eval/${f}`, ...JSON.parse(await readFi
 runs.sort((a, b) => a.at.localeCompare(b.at));
 if (runs.length < 1) throw new Error("no eval runs in eval/");
 const baseline = runs[0];
-const final = runs[runs.length - 1];
+const shipped = runs.filter((r) => r.marker === MARKER);
+if (!shipped.length) throw new Error(`no full eval run for the shipped marker ${MARKER}`);
+const final = shipped[shipped.length - 1];
 
 function table(run: Run): string {
   const c = run.summary.confusion;
@@ -37,7 +41,12 @@ function line(run: Run): string {
 }
 
 const misses = final.results.filter((r) => r.got !== r.expected).map((r) => `\`${r.id}\` (expected ${r.expected}, marked ${r.got})`);
+const history = runs
+  .map((r) => `${r.marker} ${r.summary.core.correct}/${r.summary.core.n}${r.summary.wrongSpecificPassed.length ? ` (${r.summary.wrongSpecificPassed.length} wrong specifics through)` : ""}${r === final ? " **shipped**" : ""}`)
+  .join(" · ");
 const evalBlock = [
+  `Every full run, core cases right: ${history}.`,
+  "",
   line(baseline),
   "",
   table(baseline),

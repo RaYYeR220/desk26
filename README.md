@@ -41,7 +41,11 @@ One Netlify Server function (`netlify/server/index.ts`) serves `/api/*`; everyth
 
 The marker is checked against 28 answers to Netlify's paper, written down before any tuning ([`eval/marking-cases.json`](eval/marking-cases.json)): for each of the eight questions a correct paraphrase (kept), the right direction without the specific (partly) and a wrong specific (faded), plus four edge cases. [`scripts/eval-marking.ts`](scripts/eval-marking.ts) runs them through the real marker on a deploy; the tables below are written from its results by [`scripts/render-eval.ts`](scripts/render-eval.ts).
 
+The cases file contains answers to Netlify's 2026 exam: sit it first.
+
 <!-- desk26:eval -->
+Every full run, core cases right: choice-v1 13/24 (7 wrong specifics through) · checks-v2 18/24 · checks-v3 20/24 **shipped** · checks-v4 19/24.
+
 **choice-v1**: 13 of 24 core cases right, 17 of 28 with the edge cases; 7 wrong specifics marked kept or partly. Results: [`eval/results-2026-12-11-choice-v1.json`](eval/results-2026-12-11-choice-v1.json).
 
 | expected \ marked | kept | partly | faded |
@@ -61,7 +65,7 @@ The marker is checked against 28 answers to Netlify's paper, written down before
 Still wrong: `q6-partly` (expected partly, marked faded), `q8-partly` (expected partly, marked faded), `q10-partly` (expected partly, marked faded), `q11-kept` (expected kept, marked partly), `edge-right-plus-wrong` (expected partly, marked faded).
 <!-- /desk26:eval -->
 
-The first marker asked one choice question and let confident wrong names through as "partly". Splitting it into three checks fixed that; the misses left are incomplete answers that the contradiction check reads as wrong, so they fade instead of counting a half. A wrong specific never gets credit.
+The first marker asked one choice question and let confident wrong names through as "partly". Splitting it into three checks fixed that; the misses left are incomplete answers that the contradiction check reads as wrong, so they fade instead of counting a half. Rewording that check to forgive incomplete answers (checks-v4) made it noisier overall, so the app keeps checks-v3. A wrong specific never gets credit.
 
 ## Spending and the monthly budget
 
