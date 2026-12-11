@@ -8,7 +8,7 @@ const real: string[] = JSON.parse(readFileSync(new URL("./fixtures/real-drafts.j
 describe("questionShape", () => {
   it("rejects exactly the two-part questions among the real drafts", () => {
     const rejected = real.map((q, i) => (questionShape(q) ? i : -1)).filter((i) => i >= 0);
-    expect(rejected).toEqual([0, 1, 4, 6, 7]);
+    expect(rejected).toEqual([0, 1, 4, 6, 7, 36]);
   });
 
   it.each([
@@ -17,6 +17,8 @@ describe("questionShape", () => {
     "Did the migration work? Why or why not?",
     "Which database did the team choose, and did it ship on time?",
     "What does the author call it; and where does the name come from?",
+    "What does the new experience let you do, and through which tools?",
+    "What did the team cut, and by how much?",
   ])("rejects %s", (q) => expect(questionShape(q)).not.toBeNull());
 
   it.each([
@@ -27,6 +29,7 @@ describe("questionShape", () => {
     "According to the piece, what does the founder's boast imply about source code, which the author calls absurd?",
     "Why does the author say the web is now open to millions, maybe billions, of new users?",
     "What did the author find when she sat down and wrote the first version?",
+    "What did the team learn from customers and from which support channel did most tickets arrive?",
   ])("accepts %s", (q) => expect(questionShape(q)).toBeNull());
 
   it("explains why it rejected", () => {

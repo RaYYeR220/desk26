@@ -24,5 +24,21 @@
  "According to the piece, what must a teammate do to use Stripe or Notion connections that another teammate set up in the same Netlify project?",
  "Why does the piece say Connectors won't yet give a deployed application ongoing access to connected accounts, based on the first release's scope?",
  "According to the author, what is the reason she keeps her internet sites as static HTML and CSS rather than something more complicated?",
- "Why does the author personally prefer the Git repository approach over Neocities for publishing her own sites?"
+ "Why does the author personally prefer the Git repository approach over Neocities for publishing her own sites?",
+ "According to the piece, around what percentage mark does momentum stall when building with AI?",
+ "Per the piece, why can a prompt-started Netlify project be handed to someone else without changes to their workflow?",
+ "According to the author, what does Netlify's new model access let a developer keep the same when switching between AI models?",
+ "Why does the author say developers should not have to bet on a single AI model winner?",
+ "In the piece, what does each Netlify agent run get automatically, beyond the database the agent provisions?",
+ "According to the author, why does the agent's database work not affect production even before any publish happens?",
+ "According to the piece, what model does the Decisions API currently run on?",
+ "In the return-request example, why does the author say choice answers need no output parsing before branching?",
+ "In the piece's vending machine analogy, what does each function invocation handle, according to the author?",
+ "Why does the piece say a single Netlify Server instance can absorb a burst of traffic that would need dozens of cold starts with functions?",
+ "According to the author, what does Netlify's new experience let a developer do with the same app, and through which tools?",
+ "Why does the author say Netlify's new experience is needed, according to the piece's description of the two kinds of tools?",
+ "According to the piece, what does the agent do after the user makes a decision about a proposed change?",
+ "Why does the piece say that connected accounts in Connectors are personal rather than shared across a team?",
+ "According to the author, what are the stages of the customer's path that the team examines to find where work is waiting?",
+ "Why does the author say a reply in three minutes is not enough if the customer must return three times?"
 ]
