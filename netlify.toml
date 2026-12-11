@@ -18,7 +18,13 @@
   autoLaunch = false
 
 # The server only claims /api/*, so these page rewrites stay narrow instead of a
-# catch-all that would swallow it.
+# catch-all that would swallow it. Any other path gets dist/404.html, which is the app
+# showing its own 404 page.
+[[redirects]]
+  from = "/new"
+  to = "/index.html"
+  status = 200
+
 [[redirects]]
   from = "/p/*"
   to = "/index.html"
@@ -33,3 +39,8 @@
   from = "/t/*"
   to = "/index.html"
   status = 200
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

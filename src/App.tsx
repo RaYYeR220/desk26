@@ -1,43 +1,58 @@
-import { useEffect, useState } from "react";
-import { Home } from "./pages/Home.tsx";
-import { PaperPage } from "./pages/Paper.tsx";
-import { SittingPage } from "./pages/Sitting.tsx";
-import { TranscriptPage } from "./pages/Transcript.tsx";
+import { lazy, Suspense } from "react";
+import { Footer, Nav } from "./components/Shell.tsx";
+import { Landing } from "./pages/Landing.tsx";
+import { NotFound } from "./pages/NotFound.tsx";
+import { match, useLocation } from "./router.ts";
 
-export function navigate(path: string) {
-  history.pushState(null, "", path);
-  dispatchEvent(new PopStateEvent("popstate"));
+const NewPaper = lazy(() => import("./pages/NewPaper.tsx"));
+const PaperPage = lazy(() => import("./pages/Paper.tsx"));
+const SittingPage = lazy(() => import("./pages/Sitting.tsx"));
+const TranscriptPage = lazy(() => import("./pages/Transcript.tsx"));
+
+function Loading() {
+  return (
+    <div className="wrap page-head" aria-busy="true">
+      <span className="sk" style={{ width: 180, height: 14 }} />
+      <span className="sk" style={{ width: "min(640px, 90%)", height: 56, marginTop: 22 }} />
+      <span className="sk" style={{ width: "min(460px, 70%)", height: 18, marginTop: 22 }} />
+    </div>
+  );
 }
 
 export function App() {
-  const [path, setPath] = useState(location.pathname);
-  useEffect(() => {
-    const on = () => setPath(location.pathname);
-    addEventListener("popstate", on);
-    return () => removeEventListener("popstate", on);
-  }, []);
+  const { pathname, search } = useLocation();
+  const route = match(pathname, search);
 
-  const [, section, id] = path.split("/");
-  let page = <Home />;
-  if (section === "p" && id) page = <PaperPage id={id} key={id} />;
-  else if (section === "s" && id) page = <SittingPage sid={id} key={id} />;
-  else if (section === "t" && id) page = <TranscriptPage tid={id} key={id} />;
+  let page;
+  switch (route.name) {
+    case "landing":
+      page = <Landing />;
+      break;
+    case "new":
+      page = <NewPaper />;
+      break;
+    case "paper":
+      page = <PaperPage id={route.id} key={route.id} />;
+      break;
+    case "sitting":
+      page = <SittingPage sid={route.sid} start={route.start} key={route.sid} />;
+      break;
+    case "transcript":
+      page = <TranscriptPage tid={route.tid} key={route.tid} />;
+      break;
+    default:
+      page = <NotFound />;
+  }
 
   return (
-    <>
-      <header>
-        <a
-          href="/"
-          onClick={(e) => {
-            e.preventDefault();
-            navigate("/");
-          }}
-        >
-          <strong>Desk 26</strong>
-        </a>{" "}
-        <span className="muted">— sit the exam of everything you read in 2026</span>
-      </header>
-      <main>{page}</main>
-    </>
+    <div className="app">
+      <div className="grain" aria-hidden="true" />
+      <div className="glow" aria-hidden="true" />
+      {route.name !== "landing" && <Nav path={pathname} />}
+      <main id="main">
+        <Suspense fallback={<Loading />}>{page}</Suspense>
+      </main>
+      <Footer />
+    </div>
   );
 }

@@ -1,12 +1,25 @@
-import type { ClassStats, Origin, PaperEvent, PaperStats, Preview, PublicQuestion, SourceCandidate, Transcript, Verdict } from "../server/types.ts";
+import type { ClassStats, Origin, PaperEvent, PaperStats, Preview, PublicDraft, PublicQuestion, SourceCandidate, Transcript, TranscriptItem, Verdict } from "../server/types.ts";
 
-export type { ClassStats, Origin, PaperEvent, Preview, PublicQuestion, SourceCandidate, Transcript, Verdict };
+export type { ClassStats, Origin, PaperEvent, PaperStats, Preview, PublicDraft, PublicQuestion, SourceCandidate, Transcript, TranscriptItem, Verdict };
 
 export interface Budget {
   spentCredits: number;
   capCredits: number;
   open: boolean;
   markingOpen: boolean;
+}
+
+export interface PaperSourceView {
+  id: string;
+  origin: Origin;
+  basis: "text" | "url" | "memory";
+  title: string;
+  author?: string;
+  site?: string;
+  url?: string;
+  chars: number;
+  status: "pending" | "read" | "unreadable" | "failed";
+  reason?: string;
 }
 
 export interface PublicPaper {
@@ -17,12 +30,28 @@ export interface PublicPaper {
   failure?: string;
   createdAt: number;
   finishedAt?: number;
-  sources: { id: string; origin: Origin; basis: string; title: string; author?: string; site?: string; url?: string; chars: number; status: string; reason?: string }[];
+  sources: PaperSourceView[];
   questions: PublicQuestion[];
+  /** What became of every drafted question; empty while the paper is being set. */
+  drafts: PublicDraft[];
   stats: PaperStats;
   estimateCredits: number;
   memoryNote?: string;
   linksShown: boolean;
+}
+
+export interface SittingView {
+  sitting: { id: string; paperId: string; name: string; startedAt: number };
+  paper: PublicPaper;
+  marks: Revealed[];
+  transcriptId: string | null;
+}
+
+export interface ResitView {
+  day: string;
+  question: { id: string; question: string; kind: string; sourceTitle: string } | null;
+  result?: Revealed | null;
+  message?: string;
 }
 
 export interface Revealed {
@@ -53,25 +82,48 @@ export class ApiError extends Error {
   }
 }
 
+/** localStorage, or nothing when the browser refuses it (private modes, blocked storage). */
+const store = {
+  get(key: string): string | null {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key: string, value: string) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      /* the page still works; it just won't remember */
+    }
+  },
+};
+
 /** The token that shows a paper's full links, kept only in the browser that set the paper. */
 export const ownerTokens = {
   save(paperId: string, token: string) {
-    localStorage.setItem(`desk26.owner.${paperId}`, token);
+    store.set(`desk26.owner.${paperId}`, token);
   },
   get(paperId: string | undefined): string | null {
-    return paperId ? localStorage.getItem(`desk26.owner.${paperId}`) : null;
+    return paperId ? store.get(`desk26.owner.${paperId}`) : null;
   },
 };
 
 async function call<T>(method: string, path: string, body?: unknown, paperId?: string): Promise<T> {
   const owner = ownerTokens.get(paperId);
-  const res = await fetch(`/api${path}`, {
-    method,
-    headers: { ...(body === undefined ? {} : { "content-type": "application/json" }), ...(owner ? { "x-desk26-owner": owner } : {}) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
+      method,
+      headers: { ...(body === undefined ? {} : { "content-type": "application/json" }), ...(owner ? { "x-desk26-owner": owner } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, "offline", "Couldn't reach the desk. Check your connection and try again.");
+  }
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, json.error ?? "error", json.message ?? `Request failed (${res.status})`);
+  if (!res.ok) throw new ApiError(res.status, json.error ?? "error", json.message ?? (res.status >= 500 ? "The desk didn't answer. Try again in a moment." : `Request failed (${res.status})`));
   return json as T;
 }
 
@@ -86,23 +138,33 @@ export const api = {
   paper: (id: string) => call<PublicPaper>("GET", `/papers/${id}`, undefined, id),
   classStats: (id: string) => call<ClassStats>("GET", `/papers/${id}/class`),
   sit: (paperId: string, name: string) => call<{ sittingId: string; paper: PublicPaper }>("POST", `/papers/${paperId}/sittings`, { name }, paperId),
-  sitting: (sid: string, paperId?: string) => call<{ sitting: { id: string; paperId: string; name: string; startedAt: number }; paper: PublicPaper; marks: Revealed[]; transcriptId: string | null }>("GET", `/sittings/${sid}`, undefined, paperId),
+  sitting: (sid: string, paperId?: string) => call<SittingView>("GET", `/sittings/${sid}`, undefined, paperId),
   answer: (sid: string, questionId: string, answer: string | null, paperId?: string) =>
     call<Revealed>("POST", `/sittings/${sid}/answers`, answer === null ? { questionId, answer: "dont_remember" } : { questionId, answer }, paperId),
   finish: (sid: string, shareAnswers: boolean) => call<Transcript>("POST", `/sittings/${sid}/finish`, { shareAnswers }),
   transcript: (tid: string) => call<Transcript>("GET", `/transcripts/${tid}`),
-  resit: (sid: string) => call<{ day: string; question: { id: string; question: string; kind: string; sourceTitle: string } | null; result?: Revealed | null; message?: string }>("GET", `/sittings/${sid}/resit`),
+  resit: (sid: string) => call<ResitView>("GET", `/sittings/${sid}/resit`),
   answerResit: (sid: string, answer: string | null) => call<Revealed>("POST", `/sittings/${sid}/resit`, answer === null ? { dontRemember: true } : { answer }),
 };
 
 /** Sittings this browser started, so a transcript can offer its morning resit. */
 export const mySittings = {
   remember(tid: string, sid: string) {
-    const all = JSON.parse(localStorage.getItem("desk26.sittings") ?? "{}");
+    const all = JSON.parse(store.get("desk26.sittings") ?? "{}");
     all[tid] = sid;
-    localStorage.setItem("desk26.sittings", JSON.stringify(all));
+    store.set("desk26.sittings", JSON.stringify(all));
   },
   forTranscript(tid: string): string | null {
-    return JSON.parse(localStorage.getItem("desk26.sittings") ?? "{}")[tid] ?? null;
+    return JSON.parse(store.get("desk26.sittings") ?? "{}")[tid] ?? null;
+  },
+};
+
+/** Which paper a sitting belongs to, so its owner keeps seeing full links while sitting it. */
+export const sittingPaper = {
+  remember(sid: string, paperId: string) {
+    store.set(`desk26.sitting.${sid}`, paperId);
+  },
+  get(sid: string): string | undefined {
+    return store.get(`desk26.sitting.${sid}`) ?? undefined;
   },
 };
