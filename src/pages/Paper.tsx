@@ -17,6 +17,8 @@ const EVENT_TYPES: PaperEvent["type"][] = [
   "source.failed",
   "question.drafted",
   "question.rejectedShape",
+  "question.repaired",
+  "question.held",
   "question.quoteMissing",
   "question.struckBlind",
   "question.accepted",
@@ -45,6 +47,10 @@ function say(e: PaperEvent, b: Board): string {
       return "Kept: the blind examiner missed it.";
     case "question.rejectedShape":
       return "Dropped: it asked two things at once.";
+    case "question.repaired":
+      return `Rewrote a two-part question as one: ${e.question}`;
+    case "question.held":
+      return "Held one in reserve.";
     case "question.quoteMissing":
       return "Dropped: its line isn't in the piece.";
     case "question.dropped":

@@ -90,8 +90,18 @@ function Row({ r, live, ready }: { r: BoardRow; live: boolean; ready: boolean })
       </li>
     );
   }
+  if (r.state === "held") {
+    return (
+      <li className="brow dropped held">
+        <div className="bv mono">
+          <Glyph kind="unanswered" label={false} /> held in reserve: two from this piece were already enough
+        </div>
+        <p className="bq">{r.question}</p>
+      </li>
+    );
+  }
   const struck = r.state === "struckBlind";
-  const label = r.onPaper && r.n ? `${r.kind} · question ${r.n} on the paper` : r.kind;
+  const label = `${r.onPaper && r.n ? `${r.kind} · question ${r.n} on the paper` : r.kind}${r.repaired ? " · rewritten as one question" : ""}`;
   return (
     <li className={`brow ${r.state}`}>
       <div className="bk mono">{label}</div>

@@ -19,6 +19,8 @@ export interface BoardRow {
   /** Position on the paper, once the paper is ready. */
   n?: number;
   memory?: boolean;
+  /** Rewritten from a two-part draft. */
+  repaired?: boolean;
 }
 
 export interface BoardSource {
@@ -134,6 +136,14 @@ export function applyEvent(b: Board, e: PaperEvent): Board {
       sources = withRow(b, e.sourceId, e.questionId, { state: "quoteMissing" });
       focus = e.sourceId;
       break;
+    case "question.repaired":
+      sources = withRow(b, e.sourceId, e.questionId, { question: e.question, repaired: true });
+      focus = e.sourceId;
+      break;
+    case "question.held":
+      sources = withRow(b, e.sourceId, e.questionId, { state: "held" });
+      focus = e.sourceId;
+      break;
     case "question.dropped":
       sources = withRow(b, e.sourceId, e.questionId, { state: "dropped", reason: e.reason });
       focus = e.sourceId;
@@ -184,6 +194,7 @@ export function boardFromPaper(paper: PublicPaper): Board {
           onPaper: d.onPaper,
           n: n.get(d.id),
           memory: memory.has(d.id),
+          repaired: d.repaired,
         })),
     };
   });
@@ -201,7 +212,7 @@ export function boardFromPaper(paper: PublicPaper): Board {
 /** Why a draft never reached the blind test, in the board's own words. */
 export function droppedReason(r: Pick<BoardRow, "state" | "reason">): string {
   if (r.state === "quoteMissing") return "quoted a line the piece doesn't contain";
-  if (r.state === "rejectedShape") return /two|and/.test(r.reason ?? "") ? "asked two things at once" : (r.reason ?? "wasn't a single question");
+  if (r.state === "rejectedShape") return /two|and/.test(r.reason ?? "") ? `asked two things at once${/rewrite/.test(r.reason ?? "") ? ", even rewritten" : ""}` : (r.reason ?? "wasn't a single question");
   return r.reason ?? "couldn't be checked";
 }
 
@@ -214,6 +225,8 @@ export function paceFor(e: PaperEvent, backlog: number): number {
     "source.failed": 700,
     "question.drafted": 260,
     "question.rejectedShape": 520,
+    "question.repaired": 900,
+    "question.held": 300,
     "question.quoteMissing": 520,
     "question.dropped": 520,
     "question.accepted": 760,
