@@ -1,0 +1,224 @@
+.tr-head {
+  padding-top: clamp(36px, 7vh, 84px);
+}
+.tr-head .eyebrow a {
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--line-2);
+}
+.tr-head .eyebrow a:hover {
+  color: var(--ink);
+}
+.tr-hero {
+  margin-top: 22px;
+  display: flex;
+  align-items: flex-end;
+  gap: 28px 56px;
+  flex-wrap: wrap;
+}
+.kept-fig b {
+  display: block;
+  font-size: clamp(110px, 13vw, 190px);
+  line-height: 0.86;
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  color: var(--amber-l);
+  font-variant-numeric: tabular-nums;
+}
+.kept-fig b small {
+  font-size: 0.42em;
+  letter-spacing: -0.02em;
+  color: var(--amber);
+  margin-left: 4px;
+}
+.kept-fig span {
+  display: block;
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.tr-side {
+  padding-bottom: 8px;
+  max-width: 520px;
+}
+.tr-score {
+  font-size: 22px;
+  letter-spacing: -0.015em;
+}
+.tr-score .muted {
+  font-size: 15px;
+}
+.tr-counts {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.tr-counts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tr-time {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.tr-class {
+  margin-top: 10px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.tr-share {
+  margin-top: 30px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tr-sources {
+  margin-top: 56px;
+}
+.tr-sources ol {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.tr-sources li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 56px;
+  gap: 20px;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15.5px;
+}
+.ts-t a:hover {
+  color: var(--amber-l);
+}
+.ts-t .mono {
+  font-size: 11.5px;
+}
+.ts-g {
+  display: flex;
+  gap: 8px;
+}
+.ts-p {
+  font-size: 13px;
+  text-align: right;
+  color: var(--ink-2);
+}
+.notice.spoil {
+  margin-top: 40px;
+  max-width: 760px;
+}
+
+.tr-lists {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+.tr-lists h2 .mono {
+  font-size: 13px;
+  margin-left: 6px;
+}
+.tr-lists ol {
+  margin-top: 14px;
+  display: grid;
+  gap: 10px;
+}
+.none {
+  margin-top: 14px;
+  font-size: 15px;
+}
+.tr-item {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+  padding: 16px 18px 18px;
+}
+.ti-k {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+.ti-q {
+  margin-top: 8px;
+  font-size: 16.5px;
+  line-height: 1.38;
+}
+.ti-a {
+  margin-top: 8px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.ti-quote {
+  margin-top: 12px;
+  padding-left: 12px;
+  border-left: 1.5px solid var(--amber-line);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.ti-quote mark {
+  color: var(--ink);
+  background: var(--wash);
+  padding: 0 2px;
+  margin: 0 -2px;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.tr-resit {
+  margin-top: 56px;
+  padding: 24px 26px 26px;
+}
+.tr-resit .h3 {
+  margin-top: 14px;
+  max-width: 32em;
+  line-height: 1.25;
+}
+.rs-meta {
+  margin-top: 8px;
+  font-size: 11.5px;
+}
+.rs-form {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rs-form .field {
+  flex: 1 1 320px;
+  height: 50px;
+}
+.tr-resit .notice {
+  margin-top: 14px;
+}
+
+@media (max-width: 860px) {
+  .tr-lists {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .tr-sources li {
+    grid-template-columns: minmax(0, 1fr) 48px;
+  }
+  .ts-g {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .ts-p {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+  .tr-share .btn {
+    flex: 1 1 auto;
+  }
+}
