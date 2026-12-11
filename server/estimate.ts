@@ -40,14 +40,14 @@ export const MIN_QUESTIONS = 3;
 
 // Token budgets the estimate assumes per call, from the ledger of real papers (avg draft:
 // ~1,320 prompt tokens + the text and ~324 out for two questions; blind 81 in / 39 out;
-// judge 300 in), rounded up. A rewrite of a two-part draft reads only the draft itself
-// (~310 in, plus the tool), and hands back one question (~60 out).
+// judge 300 in), rounded up. A rewrite of a two-part draft reads only the draft itself, but
+// the forced tool adds its own prompt: ~860 in and ~105 out on the first real rewrites.
 const DRAFT_PROMPT_TOKENS = 1350;
 const DRAFT_OUT_TOKENS: Record<number, number> = { 2: 340, 3: 520 };
 const CHARS_PER_TOKEN = 3.8;
 const BLIND = { inTok: 90, outTok: 50 };
 const JUDGE = { inTok: 310, outTok: 0 };
-const REWRITE = { inTok: 420, outTok: 70 };
+const REWRITE = { inTok: 900, outTok: 110 };
 /** Rewrites to expect per draft: about a quarter of drafts come back as two questions joined. */
 const REWRITES_PER_DRAFT = 0.25;
 // Marking asks three checks in one Decisions call; each reads the answer, so ~970 tokens in.

@@ -12,8 +12,8 @@ Year-end wraps count what you consumed. Desk 26 tests what stayed: bring your ye
 
 Bring links, notes, Kindle highlights (`My Clippings.txt`), browser bookmarks, or a Readwise or Goodreads export. Pick up to eight pieces. Then, all through Netlify AI Gateway with no API keys in the code:
 
-1. **Drafted with the exact line.** `claude-haiku-5-5` reads each piece and drafts two questions, each with the line that answers it, copied word for word. Two checks with no model in them drop any question whose line isn't really in the piece, and any that asks two things at once.
-2. **Struck if answerable blind.** `gpt-6-luna`, from another provider, answers every question without the text. The Decisions API judges whether that blind answer states the key fact; if it does, the question is struck, because it doesn't test whether you read anything.
+1. **Drafted with the exact line.** `claude-haiku-5-5` reads each piece and drafts questions (three per piece on a paper of up to five pieces, two on longer ones), each with the line that answers it, copied word for word. A check with no model in it drops any question whose line isn't really in the piece. A question that asks two things at once gets one short rewrite into a single question, checked again; up to two per piece go on to the blind test and the rest are held in reserve.
+2. **Struck if answerable blind.** `gpt-6-luna`, from another provider, answers every question without the text. The Decisions API judges whether that blind answer states the key fact; if it does, the question is struck, because it doesn't test whether you read anything. If fewer than three questions survive, the held ones are tested before the paper gives up.
 3. **Marked by the Decisions API.** You answer from memory. Three checks on each answer (does it state the key's specific, does it say something the line contradicts, does it point the right way) decide kept, partly or faded, and the line it came from is quoted back with the part you needed marked.
 
 The whole setting streams to the page as it happens, and a reload replays it. You get a transcript: how much of your reading you kept (partly counts a half), marks per source, what stuck, what faded, and one faded question a morning to resit. Share the paper and others sit it too; the class sees the average and the hardest question.
@@ -69,7 +69,7 @@ The first marker asked one choice question and let confident wrong names through
 
 ## Spending and the monthly budget
 
-Every model call is written to an append-only ledger in Blobs with its tokens and its cost in credits. Setting a paper costs about 0.08 to 0.1 credits per piece (Netlify's eight-piece paper cost 0.68); marking one answer about 0.02. Before a paper starts, its cost is estimated and held; if this month's spend plus the estimate would cross `MONTHLY_AI_CREDIT_CAP` (default 25), the desk closes for new papers and says so, while papers already set can still be sat. "I don't remember" never calls a model. Each visitor gets three papers a day.
+Every model call is written to an append-only ledger in Blobs with its tokens and its cost in credits. Setting a paper costs about 0.08 to 0.13 credits per piece: three links cost 0.26 to 0.39 in our runs, Netlify's eight-piece paper 0.68. Marking one answer costs about 0.02. Before a paper starts, its cost is estimated and held; if this month's spend plus the estimate would cross `MONTHLY_AI_CREDIT_CAP` (default 25), the desk closes for new papers and says so, while papers already set can still be sat. "I don't remember" never calls a model. Each visitor gets three papers a day.
 
 ## Privacy
 
@@ -90,7 +90,7 @@ Node 24.
 
 ```sh
 npm install
-npm test            # 172 tests: parsers, the paper pipeline with a scripted board, marking, budget, the page's logic
+npm test            # 182 tests: parsers, the paper pipeline with a scripted board, marking, budget, the page's logic
 npm run typecheck
 npm run dev         # build + netlify dev on http://localhost:8891 (scripted board, no AI)
 npm run dev:ui      # Vite with hot reload, proxying /api to netlify dev

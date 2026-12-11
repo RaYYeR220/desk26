@@ -4,7 +4,7 @@
 2. **Netlify's 2026 exam**: [desk26.netlify.app/p/netlify-2026](https://desk26.netlify.app/p/netlify-2026). The eight posts it was set from, with dates and authors, and every question the board drafted. Filter by **Struck** to read each struck question with the blind examiner's answer, its probability and the line it came from.
 3. **Sit it**: press **Sit the paper**. Answer one question wrong on purpose (a confident wrong name or number) and watch it fade: the marker's three checks settle and the line you forgot is quoted back with the part you needed marked. "I don't remember" (or Esc) is always there.
 4. **The transcript**: when you finish, the share of the reading you kept, marks per source, what stuck and what faded, the class average, and one faded question to resit tomorrow morning.
-5. **Set your own paper**: [desk26.netlify.app/new](https://desk26.netlify.app/new). Paste three links you read this year (or drop a Kindle `My Clippings.txt`), press **Set the paper** and watch the board work live: each piece read, two questions drafted, each one answered blind by another provider's model, struck or kept. It takes under a minute and costs about 0.3 credits.
+5. **Set your own paper**: [desk26.netlify.app/new](https://desk26.netlify.app/new). Paste three links you read this year (or drop a Kindle `My Clippings.txt`), press **Set the paper** and watch the board work live: each piece read, two questions drafted, each one answered blind by another provider's model, struck or kept. It takes under a minute and costs about 0.3 to 0.4 credits.
 
 ## Where AI Gateway does the work
 
