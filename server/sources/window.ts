@@ -1,10 +1,8 @@
+import { WINDOW_CHARS } from "../estimate.ts";
 import { seededRandom } from "../util.ts";
 
-/** How much of one source the board reads when setting questions. */
-export const WINDOW_CHARS = 5000;
-/** Papers with more sources read a shorter window of each, so a paper stays within its cost. */
-export const WINDOW_CHARS_MANY = 3500;
-export const windowFor = (sources: number) => (sources > 6 ? WINDOW_CHARS_MANY : WINDOW_CHARS);
+export { WINDOW_CHARS, WINDOW_CHARS_MANY, windowFor } from "../estimate.ts";
+
 const SNAP = 400;
 
 /** Index just after the first sentence or paragraph break at or after `from`, or `from` if none is near. */
